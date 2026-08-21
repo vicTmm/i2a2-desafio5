@@ -1,0 +1,7 @@
+streamlit
+google-genai
+requests
+pandas
+python-dotenv
+pydantic
+tenacity
