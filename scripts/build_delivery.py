@@ -18,6 +18,17 @@ EXCLUDED_PARTS = {
     "dist",
 }
 EXCLUDED_NAMES = {".env", "app.log"}
+EXCLUDED_SUFFIXES = {".log", ".pyc"}
+
+
+def should_include(path: Path) -> bool:
+    relative = path.relative_to(ROOT)
+    return (
+        path.is_file()
+        and path.name not in EXCLUDED_NAMES
+        and path.suffix.lower() not in EXCLUDED_SUFFIXES
+        and not any(part in EXCLUDED_PARTS for part in relative.parts)
+    )
 
 
 def main() -> None:
@@ -25,9 +36,7 @@ def main() -> None:
     with ZipFile(OUTPUT, "w", ZIP_DEFLATED) as archive:
         for path in sorted(ROOT.rglob("*")):
             relative = path.relative_to(ROOT)
-            if not path.is_file():
-                continue
-            if path.name in EXCLUDED_NAMES or any(part in EXCLUDED_PARTS for part in relative.parts):
+            if not should_include(path):
                 continue
             archive.write(path, Path("clima-seguro") / relative)
     print(OUTPUT)

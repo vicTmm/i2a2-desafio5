@@ -75,7 +75,11 @@ A Open-Meteo fornece os dados meteorológicos ao vivo.
 A consulta solicita temperatura, vento, chuva e códigos meteorológicos.
 
 Os cenários controlados permitem uma apresentação previsível.
-Os cenários disponíveis são granizo, chuva intensa, vento forte e tempo seguro.
+As opções são granizo, chuva moderada, chuva intensa, vento moderado, vento forte e tempo seguro.
+
+O usuário seleciona um período de 2, 3, 5 ou 7 dias.
+O período padrão é de 3 dias.
+Períodos maiores ajudam no planejamento, mas possuem maior incerteza.
 
 ## 6. Regras de negócio
 
@@ -106,21 +110,32 @@ O sistema não envia o nome ou o telefone ao Gemini.
 Depois da geração, o sistema adiciona o nome localmente aos canais adequados.
 Essa abordagem reduz a exposição de dados pessoais.
 
-Exemplo de SMS:
+As mensagens mudam conforme o nível de risco, o perigo e a cobertura.
+As orientações diferenciam automóvel, residência, empresa e cobertura combinada.
 
-> Alerta para São Paulo: há possibilidade de granizo nas próximas 48 horas. Proteja o veículo em local coberto.
+Exemplo de SMS para seguro automóvel:
 
-Exemplo de WhatsApp:
+> Risco elevado em São Paulo, SP: vento de até 52.0 km/h. Guarde o veículo em local coberto e evite áreas alagáveis.
 
-> Olá, João Silva. Identificamos possibilidade de granizo em São Paulo. Proteja o veículo em local coberto. Este alerta é simulado.
+Exemplo de WhatsApp para seguro automóvel:
 
-Exemplo de e-mail:
+> Olá, Cliente Aurora. Identificamos vento de até 52.0 km/h em São Paulo, SP, com possível impacto em seu veículo. Guarde o veículo em local coberto e evite estacionar perto de árvores ou áreas alagáveis. Este é um alerta preventivo simulado.
 
-> Assunto: Alerta preventivo para São Paulo
+Exemplo de e-mail para seguro automóvel:
+
+> Assunto: Risco elevado: orientação para Automóvel
 >
-> A previsão indica possibilidade de granizo. Proteja o veículo em local coberto. Este alerta é simulado.
+> Olá, Cliente Aurora. A previsão para São Paulo, SP indica vento de até 52.0 km/h, com possível impacto em seu veículo. Guarde o veículo em local coberto e evite estacionar perto de árvores ou áreas alagáveis. Este é um alerta preventivo simulado.
 
-## 8. Tecnologias
+## 8. Simulação do envio
+
+O operador seleciona SMS, WhatsApp ou e-mail depois da geração das mensagens.
+O sistema cria uma operação simulada sem chamar provedores externos.
+
+O histórico registra o identificador, a data, o cliente, o canal, o destinatário mascarado e o status.
+A interface informa que nenhuma mensagem real foi enviada.
+
+## 9. Tecnologias
 
 - Python organiza o fluxo e as regras.
 - Streamlit fornece a interface.
@@ -131,20 +146,21 @@ Exemplo de e-mail:
 - Docker fornece um ambiente reproduzível.
 - GitHub Actions executa os testes.
 
-## 9. Interface e demonstração
+## 10. Interface e demonstração
 
-A interface possui temas claro e escuro.
-O operador escolhe a fonte dos dados e os clientes.
+A interface usa um tema claro e responsivo.
+O operador escolhe a fonte, o período da previsão e os clientes.
 
 O modo ao vivo demonstra a integração externa.
 O modo de demonstração garante exemplos para todos os eventos principais.
 
 Cada resultado mostra os indicadores, a regra, os agentes e as mensagens.
-Nenhuma ação envia uma notificação real.
+Os indicadores separam riscos baixos, médios e altos.
+O histórico mostra os envios simulados da sessão.
 
-## 10. Qualidade e segurança
+## 11. Qualidade e segurança
 
-Os testes cobrem regras, cenários, integração meteorológica, pipeline e temas.
+Os testes cobrem regras, cenários, períodos, mensagens, envio simulado, interface e pacote de entrega.
 O cliente meteorológico usa timeout, novas tentativas e validação estrutural.
 
 A interface mascara os telefones.
@@ -153,7 +169,7 @@ Os logs usam o identificador numérico do cliente.
 As credenciais ficam em variáveis de ambiente.
 O arquivo `.env` não faz parte do repositório.
 
-## 11. Limites
+## 12. Limites
 
 As regras são adequadas para uma demonstração educacional.
 Uma seguradora precisa aprovar as regras antes de um uso real.
@@ -161,18 +177,18 @@ Uma seguradora precisa aprovar as regras antes de um uso real.
 A previsão cobre de 2 a 7 dias civis. Os dias mais distantes possuem maior incerteza.
 O sistema não possui integração com canais reais.
 
-## 12. Execução
+## 13. Execução
 
 1. Crie um ambiente virtual com Python 3.11 ou superior.
 2. Instale os pacotes de `requirements.txt`.
 3. Copie `.env.example` para `.env`.
 4. Adicione `GOOGLE_API_KEY` para usar o Gemini.
-5. Execute `streamlit run app.py`.
+5. Execute `python -m streamlit run app.py`.
 
-## 13. Conclusão
+## 14. Conclusão
 
 O protótipo atende ao fluxo pedido pelo Desafio 5.
-Ele consulta dados externos, identifica eventos, aplica regras e gera comunicações.
+Ele consulta dados externos, identifica eventos, aplica regras, gera comunicações e simula o envio.
 
 Os cenários controlados tornam a apresentação previsível.
 A arquitetura de agentes mantém responsabilidades claras e facilita futuras mudanças.
