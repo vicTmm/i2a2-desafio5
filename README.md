@@ -1,52 +1,175 @@
-# Desafio 5 - Ferramenta Inteligente para Comunicação Proativa com o Segurado
+# Clima Seguro
 
-Este repositório contém a solução do Desafio 5, cujo objetivo é desenvolver um protótipo baseado em Inteligência Artificial para realizar comunicação proativa com segurados a partir da análise de condições climáticas.
+Repositório público: https://github.com/vicTmm/i2a2-desafio5
 
-O projeto foi construído utilizando uma arquitetura baseada em Agentes Especialistas (Meteorologista, Analista de Risco e Comunicador) orquestrados em Python utilizando a API oficial `google-genai` e **Saídas Estruturadas (Pydantic)**. O projeto busca dados climáticos (via **Open-Meteo API**) e gera mensagens de prevenção. A interface foi construída com **Streamlit**.
+O Clima Seguro identifica riscos climáticos para clientes de uma seguradora.
+O sistema usa quatro agentes especializados e regras explícitas para calcular o risco.
 
-## 🏗️ Arquitetura do Sistema
+O Gemini redige o alerta, mas não participa da decisão.
+Se a chave da API não existir, o sistema cria uma mensagem local.
 
-Abaixo a modelagem do fluxo de decisão adotada, visando resiliência e processamento autônomo (LLMs agentic flow):
+## Fluxo
 
-```mermaid
-graph TD
-    A[app.py / Streamlit UI] -->|Inicia Análise| B[Orquestrador]
-    B -->|Busca coordenadas| C[WeatherTool]
-    C -->|API Externa| D((Open-Meteo API))
-    D -.->|Clima atual e Previsão| C
-    C -->|Contexto| E[Agente 1: Meteorologista]
-    E -->|Relatório| F[Agente 2: Analista de Risco]
-    
-    %% Configuração de saída estruturada
-    F -->|Schema JSON| G{Risco Detectado?}
-    G -->|Sim| H[Agente 3: Comunicador]
-    G -->|Não| I[Finaliza]
-    
-    H -->|Mensagem Preventiva| J[Log / Streamlit Output]
-    I -->|Nenhuma ação| J
+```text
+Cliente
+  ↓
+Agente meteorológico → Open-Meteo ou cenário controlado
+  ↓
+Agente de eventos → chuva, vento, tempestade e granizo
+  ↓
+Agente de risco → regras por cobertura
+  ↓
+Agente de comunicação → Gemini ou modelo local
+  ↓
+SMS, WhatsApp e e-mail simulados
 ```
 
-## 🛠️ Tecnologias e Boas Práticas Implementadas
-- **Resiliência de Rede:** Utilização do `tenacity` para tentativas (retries) com backoff exponencial caso a API do Google caia.
-- **Saídas Estruturadas JSON:** O Agente de Risco obedece um schema do Pydantic garantindo que a saída será sempre computável pelo backend `{"notificar": bool, "motivo": str}`.
-- **Isolamento de Credenciais:** As chaves nunca sobem para o GitHub, utilizando o `.env` e variáveis de sistema via `python-dotenv`.
-- **Tratamento Profissional de Logs:** Uso da biblioteca `logging` que salva os pensamentos dos agentes e os erros de retentativa em `app.log`.
-- **Dockerização:** A aplicação possui um `Dockerfile`, pronta para ser executada em qualquer nuvem ou máquina sem conflito de versão (adotando Python 3.11-slim).
+O protótipo não envia mensagens reais.
+A interface identifica todos os alertas como simulações.
 
-## 🚀 Como Executar
+## Modos de análise
 
-### Opção 1: Via Docker (Recomendado)
-Para garantir que não haja conflitos de versão do Python:
+O modo `Previsão atual` consulta a previsão atual da cidade com a Open-Meteo.
+Esse modo demonstra a integração com uma API pública.
+
+O modo `Simulação` usa dados controlados.
+Esse modo permite demonstrar chuva intensa, granizo, vento forte e tempo seguro.
+
+A interface identifica os cenários controlados como dados simulados.
+
+## Regras iniciais
+
+| Seguro | Risco médio | Risco alto |
+|---|---|---|
+| Automóvel | 5 mm de chuva ou vento de 30 km/h | 10 mm, vento de 40 km/h ou granizo |
+| Residencial | 15 mm de chuva ou vento de 40 km/h | 30 mm ou vento de 60 km/h |
+| Empresarial | 10 mm de chuva ou vento de 35 km/h | 20 mm ou vento de 50 km/h |
+
+Uma tempestade produz, no mínimo, risco médio.
+As regras ficam em `risk_engine.py` e podem mudar conforme a política da seguradora.
+
+## Pré-requisitos
+
+- Python 3.11 ou superior.
+- `pip` disponível no terminal.
+- Acesso à internet para usar a previsão atual.
+
+## Instalação
+
+1. Clone o repositório:
+
+   ```bash
+   git clone https://github.com/vicTmm/i2a2-desafio5.git
+   cd i2a2-desafio5
+   ```
+
+2. Crie um ambiente virtual:
+
+   ```bash
+   python -m venv .venv
+   ```
+
+3. Ative o ambiente virtual no Windows:
+
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
+
+   No Linux ou macOS, use este comando:
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+4. Instale as dependências:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+5. Copie `.env.example` para `.env`.
+
+6. Adicione `GOOGLE_API_KEY` ao arquivo `.env` para usar o Gemini.
+
+   Esta chave é opcional. Sem a chave, o sistema gera as mensagens com o modelo local.
+
+## Execução
+
+1. Ative o ambiente virtual.
+
+2. Inicie a aplicação:
+
+   ```bash
+   python -m streamlit run app.py
+   ```
+
+3. Abra `http://localhost:8501` no navegador.
+
+4. Selecione `Simulação` para demonstrar os cenários controlados.
+
+5. Depois da análise, selecione os canais e use `Simular envio`.
+
+O histórico registra a operação simulada. O sistema não envia mensagens reais.
+
+## Testes
+
+Execute os testes com este comando:
+
 ```bash
-docker build -t seguro-proativo .
-docker run -p 8501:8501 --env-file .env seguro-proativo
+python -m unittest discover -v
 ```
 
-### Opção 2: Local (Python)
-1. Crie o arquivo `.env` na raiz do projeto contendo a variável: `GOOGLE_API_KEY=sua_chave_aqui`
-2. Crie e ative o ambiente virtual: `python -m venv venv`
-3. Instale as dependências: `pip install -r requirements.txt`
-4. Rode a interface: `streamlit run app.py`
+## Entregáveis
 
-## 📝 Licença
-Este projeto está licenciado sob a licença MIT - veja o arquivo LICENSE para detalhes.
+O relatório editável fica em `docs/RELATORIO_TECNICO.md`.
+O relatório PDF fica em `dist/Relatorio_Tecnico_Clima_Seguro.pdf`.
+O código compactado fica em `dist/clima-seguro-codigo-fonte.zip`.
+
+Gere novamente os dois arquivos antes da entrega:
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/generate_report.py
+python scripts/build_delivery.py
+```
+
+## Docker
+
+Crie e inicie o contêiner:
+
+```bash
+docker build -t clima-seguro .
+docker run --rm -p 8501:8501 --env-file .env clima-seguro
+```
+
+## Estrutura
+
+- `app.py`: interface Streamlit.
+- `crew_orchestrator.py`: fluxo de análise e geração do alerta.
+- `agents/specialized_agents.py`: quatro agentes especializados.
+- `domain.py`: modelos de entrada e saída.
+- `risk_engine.py`: regras determinísticas.
+- `tools/weather_tool.py`: cliente da Open-Meteo.
+- `tools/scenario_tool.py`: cenários controlados para demonstração.
+- `tests/`: testes unitários.
+- `IMPLEMENTATION_PLAN.md`: plano técnico.
+- `TASKS.md`: tarefas e estado da implementação.
+
+## Privacidade
+
+A base local contém somente clientes fictícios para demonstração.
+A aplicação não usa dados pessoais reais.
+A interface mascara os telefones.
+O sistema não envia nomes ou telefones ao Gemini.
+Os logs usam somente o identificador numérico do cliente.
+
+## Limites do protótipo
+
+- As regras precisam de aprovação atuarial antes do uso em produção.
+- A previsão cobre dois dias civis, não 48 horas exatas.
+- O projeto não possui integração com SMS ou WhatsApp.
+- A base de clientes é um arquivo JSON local.
+
+## Licença
+
+Este projeto está licenciado sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE).

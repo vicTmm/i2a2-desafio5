@@ -1,47 +1,52 @@
 [
   {
     "id": 1,
-    "nome": "João Silva",
+    "nome": "Cliente Aurora",
     "cidade": "São Paulo, SP",
     "latitude": -23.5505,
     "longitude": -46.6333,
     "tipo_seguro": "Automóvel",
-    "telefone": "+5511999999991"
+    "telefone": "+5500000000001",
+    "email": "aurora@example.com"
   },
   {
     "id": 2,
-    "nome": "Maria Fernanda",
+    "nome": "Cliente Brisa",
     "cidade": "Rio de Janeiro, RJ",
     "latitude": -22.9068,
     "longitude": -43.1729,
     "tipo_seguro": "Residencial",
-    "telefone": "+5521999999992"
+    "telefone": "+5500000000002",
+    "email": "brisa@example.com"
   },
   {
     "id": 3,
-    "nome": "Carlos Mendes",
+    "nome": "Cliente Cais",
     "cidade": "Porto Alegre, RS",
     "latitude": -30.0346,
     "longitude": -51.2177,
     "tipo_seguro": "Automóvel",
-    "telefone": "+5551999999993"
+    "telefone": "+5500000000003",
+    "email": "cais@example.com"
   },
   {
     "id": 4,
-    "nome": "Ana Oliveira",
+    "nome": "Cliente Duna",
     "cidade": "Salvador, BA",
     "latitude": -12.9714,
     "longitude": -38.5014,
     "tipo_seguro": "Residencial e Automóvel",
-    "telefone": "+5571999999994"
+    "telefone": "+5500000000004",
+    "email": "duna@example.com"
   },
   {
     "id": 5,
-    "nome": "Fernando Costa",
+    "nome": "Cliente Estrela",
     "cidade": "Florianópolis, SC",
     "latitude": -27.5954,
     "longitude": -48.5480,
     "tipo_seguro": "Empresarial",
-    "telefone": "+5548999999995"
+    "telefone": "+5500000000005",
+    "email": "estrela@example.com"
   }
 ]

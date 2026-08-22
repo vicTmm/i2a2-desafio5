@@ -1,7 +1,7 @@
-streamlit
-google-genai
-requests
-pandas
-python-dotenv
-pydantic
-tenacity
+streamlit>=1.40,<2
+google-genai>=1,<2
+requests>=2.32,<3
+pandas>=2.2,<3
+python-dotenv>=1,<2
+pydantic>=2.9,<3
+tenacity>=9,<10

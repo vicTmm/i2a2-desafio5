@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clima Seguro - Estado de Processamento</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Fill variant helper */
+        .icon-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#943000",
+                        "secondary-fixed-dim": "#bac7de",
+                        "background": "#f7f9ff",
+                        "inverse-on-surface": "#ecf1f9",
+                        "on-primary-container": "#e7eaff",
+                        "surface": "#f7f9ff",
+                        "outline": "#737687",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3b485a",
+                        "surface-container-high": "#e4e8f1",
+                        "on-tertiary-fixed-variant": "#812800",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed": "#380d00",
+                        "on-primary-fixed-variant": "#003da9",
+                        "on-primary-fixed": "#00174b",
+                        "error": "#ba1a1a",
+                        "primary-fixed": "#dbe1ff",
+                        "tertiary-fixed": "#ffdbcf",
+                        "tertiary-fixed-dim": "#ffb59b",
+                        "error-container": "#ffdad6",
+                        "secondary": "#525f73",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "surface-container": "#e9eef6",
+                        "on-tertiary-container": "#ffe6de",
+                        "tertiary-container": "#bd3f00",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#2b3137",
+                        "surface-dim": "#d5dae2",
+                        "secondary-container": "#d6e3fb",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#0052dc",
+                        "on-secondary-fixed": "#0f1c2d",
+                        "on-surface-variant": "#434655",
+                        "surface-container-low": "#eff4fc",
+                        "on-background": "#171c22",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-container-highest": "#dee3eb",
+                        "surface-variant": "#dee3eb",
+                        "secondary-fixed": "#d6e3fb",
+                        "on-error": "#ffffff",
+                        "on-surface": "#171c22",
+                        "outline-variant": "#c3c6d8",
+                        "primary": "#0047c1",
+                        "surface-bright": "#f7f9ff",
+                        "primary-container": "#155eef",
+                        "on-secondary-container": "#586579"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-margin": "24px",
+                        "xxl": "48px",
+                        "gutter": "16px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xl": "32px",
+                        "base": "8px",
+                        "sm": "8px",
+                        "xs": "4px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "title-sm": ["Inter", "sans-serif"],
+                        "label-xs": ["Inter", "sans-serif"],
+                        "display-lg": ["Inter", "sans-serif"],
+                        "display-lg-mobile": ["Inter", "sans-serif"],
+                        "headline-md": ["Inter", "sans-serif"],
+                        "body-sm": ["Inter", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "title-sm": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "label-xs": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex overflow-hidden font-body-md">
+<!-- SideNavBar Component -->
+<nav class="hidden md:flex flex-col h-screen fixed left-0 top-0 z-40 p-md bg-surface-container-low dark:bg-inverse-surface border-r border-outline-variant dark:border-outline w-64 flex-shrink-0">
+<!-- Header -->
+<div class="flex items-center gap-sm mb-xl px-sm">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[20px]">cloud</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface dark:text-on-primary-container truncate">Clima Seguro</h1>
+<p class="font-label-xs text-label-xs text-on-surface-variant">Inteligência preventiva</p>
+</div>
+</div>
+<!-- CTA -->
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-sm px-md rounded-lg flex justify-center items-center gap-xs mb-lg hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">add</span>
+            Nova Análise
+        </button>
+<!-- Main Tabs -->
+<ul class="flex-1 flex flex-col gap-xs overflow-y-auto">
+<!-- Active Tab: Dashboard -->
+<li>
+<a class="flex items-center gap-md px-sm py-sm w-full bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg font-label-md text-label-md Active: scale-[0.98] transition-transform" href="#">
+<span class="material-symbols-outlined icon-filled text-[20px]">dashboard</span>
+                    Dashboard
+                </a>
+</li>
+<!-- Inactive Tabs -->
+<li>
+<a class="flex items-center gap-md px-sm py-sm w-full text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-secondary-fixed-variant transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+                    Analytics
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-sm py-sm w-full text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-secondary-fixed-variant transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+                    Clients
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-sm py-sm w-full text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-secondary-fixed-variant transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+                    Reports
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-sm py-sm w-full text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-secondary-fixed-variant transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+                    Settings
+                </a>
+</li>
+</ul>
+<!-- Footer Tabs -->
+<div class="mt-auto pt-md border-t border-outline-variant dark:border-outline">
+<ul class="flex flex-col gap-xs">
+<li>
+<a class="flex items-center gap-md px-sm py-sm w-full text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-secondary-fixed-variant transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+                        Docs
+                    </a>
+</li>
+<li>
+<a class="flex items-center gap-md px-sm py-sm w-full text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container-high dark:hover:bg-secondary-fixed-variant transition-all rounded-lg font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[20px]">contrast</span>
+                        Theme
+                    </a>
+</li>
+</ul>
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 md:ml-64 flex flex-col h-screen min-w-0">
+<!-- TopNavBar Component -->
+<header class="flex justify-between items-center w-full px-lg py-sm max-w-full bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex-shrink-0 z-30">
+<!-- Left: Mobile Brand / Spacer on Desktop -->
+<div class="flex items-center gap-sm md:hidden">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[20px]">cloud</span>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">Clima Seguro</span>
+</div>
+<div class="hidden md:block">
+<!-- Breadcrumb or Context Title could go here, leaving empty to match topbar minimalist style -->
+<span class="font-title-sm text-title-sm text-on-surface-variant">Painel de Operações</span>
+</div>
+<!-- Right: Actions -->
+<div class="flex items-center gap-sm text-on-surface-variant dark:text-secondary-fixed-dim">
+<button aria-label="Status do sistema" class="p-xs rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">cloud_done</span>
+</button>
+<button aria-label="Modelos de IA" class="p-xs rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">neurology</span>
+</button>
+<button aria-label="Ajuda" class="p-xs rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 overflow-y-auto p-container-margin bg-background">
+<div class="max-w-7xl mx-auto space-y-lg">
+<!-- Section Header -->
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">memory</span>
+                        Estado de processamento
+                    </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">
+                        Monitoramento em tempo real do pipeline de análise de risco climático.
+                    </p>
+</div>
+<!-- Processing Pipeline Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter relative">
+<!-- Connecting Line (Desktop only) -->
+<div class="hidden md:block absolute top-[28px] left-[10%] right-[10%] h-[2px] bg-outline-variant z-0"></div>
+<!-- Agent 1: Concluído -->
+<div class="bg-surface border border-outline-variant rounded-xl p-md relative z-10 flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center mb-md border-2 border-surface">
+<span class="material-symbols-outlined icon-filled text-[#059669] text-[28px]">check_circle</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface mb-xs">Agente meteorológico</h3>
+<span class="inline-block px-2 py-1 bg-[#d1fae5] text-[#065f46] text-label-xs font-label-xs rounded-full mb-sm">
+                            Concluído
+                        </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                            Coleta de dados finalizada
+                        </p>
+</div>
+<!-- Agent 2: Processando -->
+<div class="bg-surface border border-primary ring-1 ring-primary/20 rounded-xl p-md relative z-10 flex flex-col items-center text-center shadow-[0_0_15px_rgba(0,71,193,0.05)]">
+<div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center mb-md border-2 border-surface">
+<span class="material-symbols-outlined animate-spin text-[28px]">progress_activity</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface mb-xs">Agente de eventos</h3>
+<span class="inline-block px-2 py-1 bg-secondary-container text-on-secondary-container text-label-xs font-label-xs rounded-full mb-sm flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                            Processando
+                        </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                            Identificando padrões de granizo
+                        </p>
+</div>
+<!-- Agent 3: Aguardando -->
+<div class="bg-surface-container-lowest border border-outline-variant/50 opacity-70 rounded-xl p-md relative z-10 flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center mb-md border-2 border-surface">
+<span class="material-symbols-outlined text-outline text-[28px]">pending</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface-variant mb-xs">Agente de risco</h3>
+<span class="inline-block px-2 py-1 bg-surface-variant text-on-surface-variant text-label-xs font-label-xs rounded-full mb-sm">
+                            Aguardando
+                        </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                            Aguardando entrada do agente de eventos
+                        </p>
+</div>
+<!-- Agent 4: Aguardando -->
+<div class="bg-surface-container-lowest border border-outline-variant/50 opacity-70 rounded-xl p-md relative z-10 flex flex-col items-center text-center">
+<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center mb-md border-2 border-surface">
+<span class="material-symbols-outlined text-outline text-[28px]">pending</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface-variant mb-xs">Agente de comunicação</h3>
+<span class="inline-block px-2 py-1 bg-surface-variant text-on-surface-variant text-label-xs font-label-xs rounded-full mb-sm">
+                            Aguardando
+                        </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                            Pronto para gerar alertas
+                        </p>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

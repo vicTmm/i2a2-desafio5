@@ -1,62 +1,103 @@
+from __future__ import annotations
+
+from typing import Any
+
 import requests
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+
+from domain import DailyWeather, WeatherForecast
+
+
+class WeatherServiceError(RuntimeError):
+    """The weather provider did not return a usable forecast."""
+
 
 class WeatherTool:
-    def _run(self, latitude: float, longitude: float) -> str:
-        url = "https://api.open-meteo.com/v1/forecast"
+    API_URL = "https://api.open-meteo.com/v1/forecast"
+
+    def __init__(
+        self,
+        timeout_seconds: float = 10.0,
+        session: requests.Session | None = None,
+    ) -> None:
+        self.timeout_seconds = timeout_seconds
+        self.session = session or requests.Session()
+        # Open-Meteo is a public endpoint. Do not inherit stale development
+        # proxies (for example, 127.0.0.1:9) from the process environment.
+        self.session.trust_env = False
+
+    @retry(
+        retry=retry_if_exception_type((requests.RequestException, WeatherServiceError)),
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=0.5, min=0.5, max=4),
+        reraise=True,
+    )
+    def get_forecast(self, latitude: float, longitude: float) -> WeatherForecast:
         params = {
             "latitude": latitude,
             "longitude": longitude,
-            "current_weather": "true",
-            "daily": ["weathercode", "temperature_2m_max", "temperature_2m_min", "precipitation_sum", "windspeed_10m_max"],
-            "timezone": "auto"
+            "current": ["temperature_2m", "wind_speed_10m"],
+            "daily": [
+                "weather_code",
+                "temperature_2m_max",
+                "temperature_2m_min",
+                "precipitation_sum",
+                "wind_speed_10m_max",
+            ],
+            "forecast_days": 2,
+            "timezone": "auto",
         }
-        
         try:
-            response = requests.get(url, params=params)
+            response = self.session.get(self.API_URL, params=params, timeout=self.timeout_seconds)
             response.raise_for_status()
-            data = response.json()
-            
-            current = data.get("current_weather", {})
-            daily = data.get("daily", {})
-            
-            weather_codes = {
-                0: "Céu limpo",
-                1: "Predominantemente limpo",
-                2: "Parcialmente nublado",
-                3: "Nublado",
-                45: "Nevoeiro",
-                48: "Nevoeiro com geada",
-                51: "Garoa leve",
-                53: "Garoa moderada",
-                55: "Garoa densa",
-                61: "Chuva fraca",
-                63: "Chuva moderada",
-                65: "Chuva forte",
-                71: "Neve fraca",
-                73: "Neve moderada",
-                75: "Neve forte",
-                80: "Pancadas de chuva fracas",
-                81: "Pancadas de chuva moderadas",
-                82: "Pancadas de chuva violentas",
-                95: "Tempestade",
-                96: "Tempestade com granizo fraco",
-                99: "Tempestade com granizo forte"
-            }
-            
-            code = current.get("weathercode", -1)
-            condition = weather_codes.get(code, "Condição desconhecida")
-            
-            wind_speed = current.get("windspeed", 0)
-            temp = current.get("temperature", 0)
-            
-            precip_today = daily.get("precipitation_sum", [0])[0]
-            max_wind_today = daily.get("windspeed_10m_max", [0])[0]
-            
-            report = (
-                f"Clima atual: {condition}, Temperatura: {temp}°C, Velocidade do Vento: {wind_speed} km/h.\n"
-                f"Previsão para hoje: Precipitação total: {precip_today}mm, Vento Máximo: {max_wind_today} km/h."
+            return self._parse(response.json())
+        except requests.Timeout as error:
+            raise WeatherServiceError(
+                "A previsão demorou mais que o esperado. Tente novamente em alguns instantes."
+            ) from error
+        except requests.ConnectionError as error:
+            raise WeatherServiceError(
+                "Não foi possível acessar a previsão ao vivo. Verifique sua conexão ou use o modo Simulação."
+            ) from error
+        except requests.HTTPError as error:
+            status = error.response.status_code if error.response is not None else "indisponível"
+            raise WeatherServiceError(
+                f"O serviço meteorológico respondeu com status {status}. Tente novamente mais tarde."
+            ) from error
+        except requests.RequestException as error:
+            raise WeatherServiceError(
+                "O serviço meteorológico está temporariamente indisponível."
+            ) from error
+        except (KeyError, TypeError, ValueError) as error:
+            raise WeatherServiceError("A resposta meteorológica tem dados inválidos.") from error
+
+    @staticmethod
+    def _parse(data: dict[str, Any]) -> WeatherForecast:
+        daily = data["daily"]
+        dates = daily["time"]
+        required = ("weather_code", "precipitation_sum", "wind_speed_10m_max")
+        if not dates or any(len(daily[field]) != len(dates) for field in required):
+            raise WeatherServiceError("A previsão meteorológica está incompleta.")
+
+        days = [
+            DailyWeather(
+                date=day,
+                weather_code=daily["weather_code"][index],
+                precipitation_mm=daily["precipitation_sum"][index],
+                max_wind_kmh=daily["wind_speed_10m_max"][index],
+                temperature_min_c=daily.get("temperature_2m_min", [None] * len(dates))[index],
+                temperature_max_c=daily.get("temperature_2m_max", [None] * len(dates))[index],
             )
-            return report
-            
-        except Exception as e:
-            return f"Erro ao buscar dados meteorológicos: {str(e)}"
+            for index, day in enumerate(dates)
+        ]
+        current = data.get("current", {})
+        return WeatherForecast(
+            timezone=data.get("timezone", "auto"),
+            current_temperature_c=current.get("temperature_2m"),
+            current_wind_kmh=current.get("wind_speed_10m"),
+            days=days,
+        )
+
+    def _run(self, latitude: float, longitude: float) -> WeatherForecast:
+        """Compatibility wrapper for callers that still use the old method."""
+        return self.get_forecast(latitude, longitude)

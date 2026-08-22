@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clima Seguro - High Risk Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary": "#943000",
+                      "secondary-fixed-dim": "#bac7de",
+                      "background": "#f7f9ff",
+                      "inverse-on-surface": "#ecf1f9",
+                      "on-primary-container": "#e7eaff",
+                      "surface": "#f7f9ff",
+                      "outline": "#737687",
+                      "on-secondary": "#ffffff",
+                      "on-secondary-fixed-variant": "#3b485a",
+                      "surface-container-high": "#e4e8f1",
+                      "on-tertiary-fixed-variant": "#812800",
+                      "on-tertiary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "on-tertiary-fixed": "#380d00",
+                      "on-primary-fixed-variant": "#003da9",
+                      "on-primary-fixed": "#00174b",
+                      "error": "#ba1a1a",
+                      "primary-fixed": "#dbe1ff",
+                      "tertiary-fixed": "#ffdbcf",
+                      "tertiary-fixed-dim": "#ffb59b",
+                      "error-container": "#ffdad6",
+                      "secondary": "#525f73",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "surface-container": "#e9eef6",
+                      "on-tertiary-container": "#ffe6de",
+                      "tertiary-container": "#bd3f00",
+                      "surface-container-lowest": "#ffffff",
+                      "inverse-surface": "#2b3137",
+                      "surface-dim": "#d5dae2",
+                      "secondary-container": "#d6e3fb",
+                      "on-error-container": "#93000a",
+                      "surface-tint": "#0052dc",
+                      "on-secondary-fixed": "#0f1c2d",
+                      "on-surface-variant": "#434655",
+                      "surface-container-low": "#eff4fc",
+                      "on-background": "#171c22",
+                      "inverse-primary": "#b4c5ff",
+                      "surface-container-highest": "#dee3eb",
+                      "surface-variant": "#dee3eb",
+                      "secondary-fixed": "#d6e3fb",
+                      "on-error": "#ffffff",
+                      "on-surface": "#171c22",
+                      "outline-variant": "#c3c6d8",
+                      "primary": "#0047c1",
+                      "surface-bright": "#f7f9ff",
+                      "primary-container": "#155eef",
+                      "on-secondary-container": "#586579"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "container-margin": "24px",
+                      "xxl": "48px",
+                      "gutter": "16px",
+                      "md": "16px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "base": "8px",
+                      "sm": "8px",
+                      "xs": "4px"
+              },
+              "fontFamily": {
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "title-sm": [
+                              "Inter"
+                      ],
+                      "label-xs": [
+                              "Inter"
+                      ],
+                      "display-lg": [
+                              "Inter"
+                      ],
+                      "display-lg-mobile": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "title-sm": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-xs": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "display-lg": [
+                              "36px",
+                              {
+                                      "lineHeight": "44px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "display-lg-mobile": [
+                              "30px",
+                              {
+                                      "lineHeight": "38px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        /* Base styles from JSON injection mapping */
+        .card-surface {
+            background-color: #f7f9ff;
+            border: 1px solid #D0D5DD;
+            border-radius: 14px;
+        }
+        .input-focus:focus-within {
+            border-color: #0047c1;
+            box-shadow: 0 0 0 2px rgba(0, 71, 193, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased flex h-screen overflow-hidden">
+<!-- Side Navigation Shell -->
+<aside class="hidden md:flex flex-col h-screen fixed left-0 top-0 z-40 p-md w-64 bg-surface-container-low border-r border-outline-variant">
+<div class="flex items-center gap-3 mb-xl">
+<div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold text-lg">CS</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface">Clima Seguro</h1>
+<p class="font-label-xs text-label-xs text-on-surface-variant">Inteligência preventiva</p>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-2 px-4 rounded-[10px] mb-lg hover:bg-on-primary-fixed-variant transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]" data-icon="add" data-weight="regular">add</span>
+            Nova Análise
+        </button>
+<nav class="flex-1 flex flex-col gap-sm">
+<a class="flex items-center gap-3 px-3 py-2 bg-secondary-container text-on-secondary-container rounded-lg group transition-all scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard" data-weight="fill" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="analytics" data-weight="regular">analytics</span>
+<span class="font-label-md text-label-md">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="group" data-weight="regular">group</span>
+<span class="font-label-md text-label-md">Clients</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="description" data-weight="regular">description</span>
+<span class="font-label-md text-label-md">Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings" data-weight="regular">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</nav>
+<div class="mt-auto pt-lg border-t border-outline-variant flex flex-col gap-sm">
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book" data-weight="regular">menu_book</span>
+<span class="font-label-md text-label-md">Docs</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="contrast" data-weight="regular">contrast</span>
+<span class="font-label-md text-label-md">Theme</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 h-screen overflow-y-auto bg-background">
+<!-- Top App Bar (Mobile only for Nav, but acts as header here too) -->
+<header class="md:hidden flex justify-between items-center w-full px-lg py-sm bg-surface border-b border-outline-variant sticky top-0 z-30">
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Clima Seguro</h1>
+<div class="flex gap-4 text-primary">
+<span class="material-symbols-outlined cursor-pointer hover:opacity-80 transition-opacity" data-icon="cloud_done">cloud_done</span>
+<span class="material-symbols-outlined cursor-pointer hover:opacity-80 transition-opacity" data-icon="neurology">neurology</span>
+<span class="material-symbols-outlined cursor-pointer hover:opacity-80 transition-opacity" data-icon="help">help</span>
+</div>
+</header>
+<div class="p-container-margin max-w-7xl mx-auto flex flex-col gap-lg">
+<!-- Demo Banner -->
+<div class="bg-secondary-container border border-secondary-fixed text-on-secondary-container px-lg py-sm rounded-lg flex items-start gap-3 w-full">
+<span class="material-symbols-outlined text-secondary mt-0.5" data-icon="info" data-weight="fill" style="font-variation-settings: 'FILL' 1;">info</span>
+<p class="font-body-sm text-body-sm">Dados simulados. Este cenário não representa uma previsão real.</p>
+</div>
+<!-- Client Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h2 class="font-headline-md text-headline-md text-on-surface">Porto Seguro - Unidade RS</h2>
+<span class="px-2 py-0.5 bg-surface-container-high rounded text-on-surface-variant font-label-xs text-label-xs border border-outline-variant">Agrícola</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="location_on">location_on</span>
+                        Porto Alegre, RS
+                    </div>
+</div>
+<!-- Risk Level Indicator -->
+<div class="flex items-center gap-3 bg-error-container border border-[#ffb4ab] px-4 py-2 rounded-xl">
+<div class="w-10 h-10 rounded-full bg-error flex items-center justify-center">
+<span class="material-symbols-outlined text-on-error" data-icon="warning" data-weight="fill" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div>
+<p class="font-label-xs text-label-xs text-[#93000a] uppercase tracking-wider">Nível de Risco</p>
+<p class="font-title-sm text-title-sm text-[#93000a] font-bold">ALTO</p>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout for Metrics & Reasoning -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<!-- Metrics Card -->
+<div class="card-surface p-lg col-span-1 flex flex-col justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface mb-md">Métricas Severas</h3>
+<div class="flex flex-col gap-4">
+<div class="flex justify-between items-center border-b border-outline-variant pb-2">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-primary" data-icon="water_drop">water_drop</span>
+<span class="font-body-sm text-body-sm">Chuva Acumulada</span>
+</div>
+<span class="font-title-sm text-title-sm text-error font-semibold">120mm</span>
+</div>
+<div class="flex justify-between items-center border-b border-outline-variant pb-2">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-primary" data-icon="air">air</span>
+<span class="font-body-sm text-body-sm">Vento Máx.</span>
+</div>
+<span class="font-title-sm text-title-sm text-error font-semibold">85km/h</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-primary" data-icon="schedule">schedule</span>
+<span class="font-body-sm text-body-sm">Horizonte Crítico</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">48h</span>
+</div>
+</div>
+</div>
+<!-- Decision Logic Card -->
+<div class="card-surface p-lg col-span-1 md:col-span-2 flex flex-col">
+<h3 class="font-title-sm text-title-sm text-on-surface mb-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="psychology">psychology</span>
+                        Lógica de Decisão IA
+                    </h3>
+<div class="flex-1 bg-surface-container-low rounded-lg p-4 border border-outline-variant relative overflow-hidden">
+<!-- Subtle background pattern for data texture -->
+<div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#171c22 1px, transparent 1px); background-size: 16px 16px;"></div>
+<div class="relative z-10 flex flex-col gap-4 h-full justify-center">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error mt-0.5" data-icon="crisis_alert">crisis_alert</span>
+<div>
+<p class="font-label-xs text-label-xs text-on-surface-variant uppercase mb-1">Motivo Primário</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">Acúmulo de precipitação acima do limite em área de encosta.</p>
+</div>
+</div>
+<div class="flex gap-2 mt-2">
+<span class="px-2 py-1 bg-error-container text-[#93000a] text-xs font-semibold rounded">Risco de Deslizamento</span>
+<span class="px-2 py-1 bg-error-container text-[#93000a] text-xs font-semibold rounded">Danos Críticos à Safra</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Messages Generation Area -->
+<div class="card-surface flex flex-col overflow-hidden mt-sm">
+<div class="border-b border-outline-variant px-lg flex items-center bg-surface-container-lowest">
+<!-- Tabs -->
+<button class="py-4 border-b-2 border-primary text-primary font-label-md text-label-md mr-6 px-1">
+                        Gerador SMS
+                    </button>
+<button class="py-4 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md px-1 transition-colors">
+                        Email Corporativo
+                    </button>
+</div>
+<div class="p-lg bg-surface">
+<div class="flex justify-between items-center mb-sm">
+<label class="font-label-md text-label-md text-on-surface">Mensagem Sugerida</label>
+<span class="font-label-xs text-label-xs text-on-surface-variant">104/160</span>
+</div>
+<div class="bg-surface-container-highest border border-outline-variant rounded-lg p-4 font-body-md text-body-md text-on-surface mb-md relative group input-focus">
+                        "Alerta Clima Seguro: Risco de alagamento em Porto Alegre. Proteja sua colheita. Mais info no portal."
+                        
+                        <button class="absolute top-2 right-2 p-1.5 bg-surface rounded shadow-sm border border-outline-variant text-on-surface-variant hover:text-primary transition-colors opacity-0 group-hover:opacity-100" title="Copiar">
+<span class="material-symbols-outlined text-[18px]" data-icon="content_copy">content_copy</span>
+</button>
+</div>
+<div class="flex justify-between items-center bg-surface-container-low py-2 px-3 rounded text-on-surface-variant border border-outline-variant">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1 font-label-xs text-label-xs">
+<span class="material-symbols-outlined text-[16px]" data-icon="auto_awesome">auto_awesome</span>
+                                Fonte: Gemini
+                            </div>
+<div class="w-px h-4 bg-outline-variant"></div>
+<div class="flex items-center gap-1 font-label-xs text-label-xs">
+<span class="material-symbols-outlined text-[16px]" data-icon="send">send</span>
+                                Status: Envio Simulado
+                            </div>
+</div>
+<button class="font-label-md text-label-md text-primary hover:text-primary-fixed-variant transition-colors flex items-center gap-1">
+                            Aprovar &amp; Copiar
+                            <span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Map Visualization (Placeholder) -->
+<div class="card-surface p-lg mt-sm">
+<h3 class="font-title-sm text-title-sm text-on-surface mb-md">Visão Geoespacial - Área de Risco</h3>
+<div class="w-full h-[300px] rounded-lg border border-outline-variant overflow-hidden relative" data-location="Porto Alegre, RS, Agrícola" style="">
+<!-- Using placeholder for map as requested in instructions for maps via data-location, but standard images need specific handling. Will use div with background for map styling -->
+<div class="w-full h-full bg-cover bg-center" data-alt="A highly detailed satellite view map of Porto Alegre, Rio Grande do Sul, focusing on agricultural areas. A digital UI overlay highlights specific farm boundaries in a semi-transparent danger red. The aesthetic is modern, professional, and data-driven with light mode interface elements visible." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAOcIk9kf-dXnWWrqdkYOZ3X4qIKwA2Jpc5uVMG8X5ema4NHEzDz3DQzr8d4qOUWK-V1J1jIuStTRu96CBu_N4fU_8PoZqYPg09WdPkPq6bPt2Lml9ZDNbIN3wqy01FcDSSlegdS3FDZ592vPfHio6cU2PhSZIPMfbny7DjN_PP7ao8u9DTCA6Kxl7_i5As5FTEfPVdt9EQmDNoAkP7gVOYGVn-8EczQagZsTBbTdDNZy_0ziI0SvNz')">
+<div class="absolute inset-0 bg-error/10"></div>
+<!-- UI Overlay on map -->
+<div class="absolute top-4 left-4 bg-surface/90 backdrop-blur-sm border border-outline-variant p-2 rounded shadow-sm flex flex-col gap-1">
+<div class="flex items-center gap-2 font-label-xs text-label-xs">
+<div class="w-3 h-3 rounded-full bg-error"></div>
+                                Zona Crítica
+                            </div>
+<div class="flex items-center gap-2 font-label-xs text-label-xs">
+<div class="w-3 h-3 rounded-full bg-surface-tint opacity-50"></div>
+                                Limite Propriedade
+                            </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
