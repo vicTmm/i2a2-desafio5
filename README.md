@@ -154,8 +154,6 @@ docker run --rm -p 8501:8501 --env-file .env clima-seguro
 - `tools/weather_tool.py`: cliente da Open-Meteo.
 - `tools/scenario_tool.py`: cenários controlados para demonstração.
 - `tests/`: testes unitários.
-- `IMPLEMENTATION_PLAN.md`: plano técnico.
-- `TASKS.md`: tarefas e estado da implementação.
 
 ## Privacidade
 
