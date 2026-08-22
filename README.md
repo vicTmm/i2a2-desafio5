@@ -31,6 +31,8 @@ A interface identifica todos os alertas como simulações.
 
 O modo `Previsão atual` consulta a previsão atual da cidade com a Open-Meteo.
 Esse modo demonstra a integração com uma API pública.
+O usuário seleciona um horizonte de 2, 3, 5 ou 7 dias.
+O horizonte padrão é de 3 dias.
 
 O modo `Simulação` usa dados controlados.
 Esse modo permite demonstrar chuva intensa, granizo, vento forte e tempo seguro.
@@ -166,7 +168,8 @@ Os logs usam somente o identificador numérico do cliente.
 ## Limites do protótipo
 
 - As regras precisam de aprovação atuarial antes do uso em produção.
-- A previsão cobre dois dias civis, não 48 horas exatas.
+- A previsão cobre de 2 a 7 dias civis.
+- Os dias mais distantes possuem maior incerteza meteorológica.
 - O projeto não possui integração com SMS ou WhatsApp.
 - A base de clientes é um arquivo JSON local.
 

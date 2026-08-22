@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 
 from agents.specialized_agents import CommunicationAgent, EventAgent, RiskAgent, WeatherAgent
-from domain import AgentStep, Customer, DataSource, PipelineResult
+from domain import DEFAULT_HORIZON_DAYS, SUPPORTED_HORIZONS, AgentStep, Customer, DataSource, PipelineResult
 from tools.weather_tool import WeatherTool
 
 
@@ -15,7 +15,10 @@ def run_insurance_pipeline(
     weather_tool: WeatherTool | None = None,
     source: DataSource | str = DataSource.LIVE,
     scenario: str | None = None,
+    horizon_days: int = DEFAULT_HORIZON_DAYS,
 ) -> PipelineResult:
+    if horizon_days not in SUPPORTED_HORIZONS:
+        raise ValueError(f"Horizonte inválido: {horizon_days}")
     customer = client_data if isinstance(client_data, Customer) else Customer.model_validate(client_data)
     selected_source = source if isinstance(source, DataSource) else DataSource(source)
     logger.info("Início da análise do cliente %s", customer.id)
@@ -26,7 +29,7 @@ def run_insurance_pipeline(
     communication_agent = CommunicationAgent()
     steps: list[AgentStep] = []
 
-    forecast, source_label = weather_agent.run(customer, selected_source, scenario)
+    forecast, source_label = weather_agent.run(customer, selected_source, scenario, horizon_days)
     steps.append(
         AgentStep(
             agent=weather_agent.name,

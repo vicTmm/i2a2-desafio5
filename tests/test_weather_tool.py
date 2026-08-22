@@ -38,6 +38,10 @@ class WeatherToolTest(unittest.TestCase):
         self.assertEqual(result.days[1].weather_code, 95)
         self.assertEqual(result.current_temperature_c, 24.5)
 
+    def test_client_rejects_an_unsupported_horizon(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Horizonte inválido"):
+            WeatherTool().get_forecast(-23.5, -46.6, 4)
+
     def test_parse_rejects_incomplete_response(self) -> None:
         with self.assertRaises(WeatherServiceError):
             WeatherTool._parse(

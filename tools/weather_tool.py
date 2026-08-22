@@ -5,7 +5,7 @@ from typing import Any
 import requests
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-from domain import DailyWeather, WeatherForecast
+from domain import DEFAULT_HORIZON_DAYS, SUPPORTED_HORIZONS, DailyWeather, WeatherForecast
 
 
 class WeatherServiceError(RuntimeError):
@@ -32,7 +32,14 @@ class WeatherTool:
         wait=wait_exponential(multiplier=0.5, min=0.5, max=4),
         reraise=True,
     )
-    def get_forecast(self, latitude: float, longitude: float) -> WeatherForecast:
+    def get_forecast(
+        self,
+        latitude: float,
+        longitude: float,
+        horizon_days: int = DEFAULT_HORIZON_DAYS,
+    ) -> WeatherForecast:
+        if horizon_days not in SUPPORTED_HORIZONS:
+            raise ValueError(f"Horizonte inválido: {horizon_days}")
         params = {
             "latitude": latitude,
             "longitude": longitude,
@@ -44,7 +51,7 @@ class WeatherTool:
                 "precipitation_sum",
                 "wind_speed_10m_max",
             ],
-            "forecast_days": 2,
+            "forecast_days": horizon_days,
             "timezone": "auto",
         }
         try:

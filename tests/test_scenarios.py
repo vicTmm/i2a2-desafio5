@@ -17,11 +17,12 @@ CUSTOMER = {
 
 
 class ScenarioTest(unittest.TestCase):
-    def test_all_scenarios_create_two_days(self) -> None:
+    def test_all_scenarios_support_each_available_horizon(self) -> None:
         tool = ScenarioTool()
         for scenario in SCENARIOS:
-            with self.subTest(scenario=scenario):
-                self.assertEqual(len(tool.get_forecast(scenario).days), 2)
+            for horizon in (2, 3, 5, 7):
+                with self.subTest(scenario=scenario, horizon=horizon):
+                    self.assertEqual(len(tool.get_forecast(scenario, horizon).days), horizon)
 
     def test_hail_scenario_runs_the_complete_agent_flow(self) -> None:
         result = run_insurance_pipeline(CUSTOMER, source=DataSource.DEMO, scenario="Granizo")
@@ -31,6 +32,36 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(len(result.steps), 4)
         self.assertIsNotNone(result.communications)
         self.assertTrue(any(event.name.startswith("tempestade") for event in result.events))
+
+    def test_moderate_rain_creates_different_risks_by_coverage(self) -> None:
+        profiles = {
+            "Automóvel": RiskLevel.ALTO,
+            "Residencial": RiskLevel.BAIXO,
+            "Empresarial": RiskLevel.MEDIO,
+        }
+        for insurance, expected_level in profiles.items():
+            with self.subTest(insurance=insurance):
+                customer = {**CUSTOMER, "tipo_seguro": insurance}
+                result = run_insurance_pipeline(customer, source=DataSource.DEMO, scenario="Chuva moderada")
+                self.assertEqual(result.risk.level, expected_level)
+
+    def test_messages_are_personalized_for_each_insurance_profile(self) -> None:
+        expected_guidance = {
+            "Automóvel": "veículo em local coberto",
+            "Residencial": "Feche as janelas",
+            "Empresarial": "Proteja equipamentos",
+            "Residencial e Automóvel": "veículo em local coberto, feche as janelas",
+        }
+        messages = set()
+        for insurance, guidance in expected_guidance.items():
+            with self.subTest(insurance=insurance):
+                customer = {**CUSTOMER, "tipo_seguro": insurance}
+                result = run_insurance_pipeline(customer, source=DataSource.DEMO, scenario="Vento forte")
+                self.assertIsNotNone(result.communications)
+                self.assertIn(guidance, result.communications.whatsapp)
+                self.assertIn(insurance, result.communications.email_subject)
+                messages.add(result.communications.whatsapp)
+        self.assertEqual(len(messages), len(expected_guidance))
 
     def test_safe_scenario_does_not_generate_messages(self) -> None:
         result = run_insurance_pipeline(CUSTOMER, source=DataSource.DEMO, scenario="Tempo seguro")

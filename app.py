@@ -9,7 +9,16 @@ from dotenv import load_dotenv
 from pydantic import ValidationError
 
 from crew_orchestrator import run_insurance_pipeline
-from domain import Customer, CustomerList, DataSource, PipelineResult, RiskLevel, mask_phone
+from domain import (
+    DEFAULT_HORIZON_DAYS,
+    SUPPORTED_HORIZONS,
+    Customer,
+    CustomerList,
+    DataSource,
+    PipelineResult,
+    RiskLevel,
+    mask_phone,
+)
 from notifications import CHANNELS, simulate_notification_delivery
 from tools.scenario_tool import SCENARIOS
 from tools.weather_tool import WeatherServiceError
@@ -24,7 +33,13 @@ st.set_page_config(page_title="Clima Seguro", page_icon="◌", layout="wide")
 st.markdown(theme_css(), unsafe_allow_html=True)
 
 if st.session_state.get("schema_version") != SESSION_SCHEMA_VERSION:
-    for stale_key in ("analysis_results", "analysis_errors", "analysis_source", "notification_history"):
+    for stale_key in (
+        "analysis_results",
+        "analysis_errors",
+        "analysis_source",
+        "analysis_horizon",
+        "notification_history",
+    ):
         st.session_state.pop(stale_key, None)
     st.session_state.schema_version = SESSION_SCHEMA_VERSION
 
@@ -74,7 +89,11 @@ def show_result(result: PipelineResult) -> None:
         rain, wind, horizon = st.columns(3)
         rain.metric("Chuva máxima", f"{max_rain:.1f} mm")
         wind.metric("Vento máximo", f"{max_wind:.1f} km/h")
-        horizon.metric("Horizonte", f"{len(result.forecast.days)} dias")
+        horizon.metric(
+            "Período analisado",
+            f"{len(result.forecast.days)} dias",
+            help="Quantidade de dias da previsão meteorológica usada para calcular o risco.",
+        )
         st.write(result.risk.reason)
 
         with st.expander("Fluxo dos agentes", expanded=True):
@@ -143,6 +162,19 @@ with st.container(key="analysis_panel"):
         width="stretch",
     )
     source = DataSource.DEMO if source_label == "Simulação" else DataSource.LIVE
+    horizon_days = st.select_slider(
+        "Período da previsão",
+        options=SUPPORTED_HORIZONS,
+        value=DEFAULT_HORIZON_DAYS,
+        format_func=lambda days: f"{days} dias",
+        key="horizon_picker",
+        help=(
+            "Define quantos dias futuros serão avaliados. "
+            "Períodos maiores ajudam no planejamento, mas possuem maior incerteza meteorológica."
+        ),
+    )
+    if horizon_days >= 5:
+        st.caption("Previsões mais distantes possuem maior incerteza.")
     scenario = None
     if source == DataSource.DEMO:
         scenario = st.selectbox(
@@ -152,7 +184,8 @@ with st.container(key="analysis_panel"):
         )
         st.markdown(
             '<div class="demo-notice"><strong>Dados simulados.</strong> '
-            "Este cenário não representa uma previsão real.</div>",
+            f"{escape(SCENARIOS[scenario]['description'])} "
+            "O impacto varia conforme a cobertura do segurado.</div>",
             unsafe_allow_html=True,
         )
 
@@ -181,7 +214,10 @@ with st.container(key="analysis_panel"):
         disabled=select_all,
         key="customer_picker",
     )
-    st.caption(f"{len(selected_names)} de {len(names)} clientes selecionados · horizonte de dois dias · envio simulado.")
+    st.caption(
+        f"{len(selected_names)} de {len(names)} clientes selecionados · "
+        f"previsão de {horizon_days} dias · envio simulado."
+    )
     analyze = st.button("Analisar riscos", type="primary", width="stretch", disabled=not selected_names)
 
 if analyze:
@@ -193,7 +229,14 @@ if analyze:
     for index, customer in enumerate(selected, start=1):
         progress.progress((index - 1) / len(selected), text=f"Analisando {customer.nome}")
         try:
-            results.append(run_insurance_pipeline(customer, source=source, scenario=scenario))
+            results.append(
+                run_insurance_pipeline(
+                    customer,
+                    source=source,
+                    scenario=scenario,
+                    horizon_days=horizon_days,
+                )
+            )
         except WeatherServiceError as error:
             errors.append((customer.nome, str(error)))
         except Exception as error:
@@ -204,24 +247,31 @@ if analyze:
     st.session_state.analysis_results = results
     st.session_state.analysis_errors = errors
     st.session_state.analysis_source = source_label
+    st.session_state.analysis_horizon = horizon_days
 
 results = st.session_state.get("analysis_results", [])
 errors = st.session_state.get("analysis_errors", [])
 if results or errors:
     st.subheader("Resultado da análise")
-    st.caption(f"Origem: {st.session_state.get('analysis_source', 'Não informada')} · notificações não enviadas")
+    st.caption(
+        f"Origem: {st.session_state.get('analysis_source', 'Não informada')} · "
+        f"período analisado: {st.session_state.get('analysis_horizon', DEFAULT_HORIZON_DAYS)} dias · "
+        "notificações não enviadas"
+    )
     st.markdown(
         '<div class="flow-strip"><span>1 · Obtenção dos dados</span><b>→</b>'
         '<span>2 · Detecção de eventos</span><b>→</b><span>3 · Avaliação do risco</span><b>→</b>'
         '<span>4 · Geração da comunicação</span><b>→</b><span>5 · Envio simulado</span></div>',
         unsafe_allow_html=True,
     )
-    alerts = sum(result.risk.notify for result in results)
     high_risks = sum(result.risk.level == RiskLevel.ALTO for result in results)
-    analyzed, alert_count, high_count, error_count = st.columns(4)
+    medium_risks = sum(result.risk.level == RiskLevel.MEDIO for result in results)
+    low_risks = sum(result.risk.level == RiskLevel.BAIXO for result in results)
+    analyzed, high_count, medium_count, low_count, error_count = st.columns(5)
     analyzed.metric("Analisados", len(results))
-    alert_count.metric("Alertas gerados", alerts)
     high_count.metric("Risco alto", high_risks)
+    medium_count.metric("Risco médio", medium_risks)
+    low_count.metric("Risco baixo", low_risks)
     error_count.metric("Erros", len(errors))
 
     for result in sorted(results, key=lambda item: item.risk.level, reverse=True):

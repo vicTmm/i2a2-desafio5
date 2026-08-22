@@ -7,6 +7,10 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 
+SUPPORTED_HORIZONS = (2, 3, 5, 7)
+DEFAULT_HORIZON_DAYS = 3
+
+
 class Customer(BaseModel):
     id: int
     nome: str = Field(min_length=1)

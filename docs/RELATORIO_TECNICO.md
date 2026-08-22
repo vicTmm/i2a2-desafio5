@@ -20,7 +20,7 @@ Ela não se conecta a sistemas reais de seguradoras.
 
 O fluxo possui quatro agentes especializados:
 
-1. O Agente meteorológico obtém uma previsão de dois dias.
+1. O Agente meteorológico obtém uma previsão de 2, 3, 5 ou 7 dias.
 2. O Agente de eventos identifica chuva, vento, tempestade e granizo.
 3. O Agente de risco aplica regras para cada cobertura.
 4. O Agente de comunicação cria mensagens para três canais.
@@ -158,7 +158,7 @@ O arquivo `.env` não faz parte do repositório.
 As regras são adequadas para uma demonstração educacional.
 Uma seguradora precisa aprovar as regras antes de um uso real.
 
-A previsão cobre dois dias civis.
+A previsão cobre de 2 a 7 dias civis. Os dias mais distantes possuem maior incerteza.
 O sistema não possui integração com canais reais.
 
 ## 12. Execução

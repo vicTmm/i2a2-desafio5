@@ -13,7 +13,9 @@ from domain import (
     CommunicationBundle,
     Customer,
     DataSource,
+    DEFAULT_HORIZON_DAYS,
     RiskAssessment,
+    RiskLevel,
     WeatherForecast,
 )
 from risk_engine import assess_risk
@@ -48,11 +50,15 @@ class WeatherAgent:
         customer: Customer,
         source: DataSource,
         scenario: str | None,
+        horizon_days: int = DEFAULT_HORIZON_DAYS,
     ) -> tuple[WeatherForecast, str]:
         if source == DataSource.DEMO:
             selected = scenario or "Granizo"
-            return self.scenario_tool.get_forecast(selected), f"Cenário simulado: {selected}"
-        return self.weather_tool.get_forecast(customer.latitude, customer.longitude), "Open-Meteo ao vivo"
+            return self.scenario_tool.get_forecast(selected, horizon_days), f"Cenário simulado: {selected}"
+        return (
+            self.weather_tool.get_forecast(customer.latitude, customer.longitude, horizon_days),
+            "Open-Meteo ao vivo",
+        )
 
 
 class EventAgent:
@@ -106,21 +112,43 @@ class CommunicationAgent:
         return compact[: MAX_SMS_LENGTH - 1].rstrip(" ,.;:-") + "…"
 
     def _fallback(self, customer: Customer, risk: RiskAssessment) -> CommunicationBundle:
-        hazard = risk.hazards[0] if risk.hazards else "condições climáticas adversas"
-        if "Automóvel" in customer.tipo_seguro:
-            action = "Proteja o veículo em local coberto."
-        elif "Residencial" in customer.tipo_seguro:
-            action = "Feche as janelas e retire objetos da área externa."
-        else:
-            action = "Proteja os bens e acompanhe a previsão."
+        hazard = " e ".join(risk.hazards[:2]) if risk.hazards else "condições climáticas adversas"
+        insurance = customer.tipo_seguro.lower()
+        has_vehicle = "automóvel" in insurance
+        has_home = "residencial" in insurance
+        has_business = "empresarial" in insurance
 
-        sms = self._fit_sms(f"Alerta para {customer.cidade}: há {hazard} nas próximas 48 horas. {action}")
-        whatsapp = f"Olá, {customer.nome}. Identificamos {hazard} em {customer.cidade}. {action} Este é um alerta preventivo simulado."
+        if has_vehicle and has_home:
+            action = "Guarde o veículo em local coberto, feche as janelas e recolha objetos externos."
+            profile = "seu veículo e sua residência"
+        elif has_vehicle:
+            action = "Guarde o veículo em local coberto e evite estacionar perto de árvores ou áreas alagáveis."
+            profile = "seu veículo"
+        elif has_home:
+            action = "Feche as janelas, desobstrua os ralos e recolha objetos soltos da área externa."
+            profile = "sua residência"
+        elif has_business:
+            action = "Proteja equipamentos, revise as áreas externas e oriente a equipe sobre o plano de contingência."
+            profile = "sua empresa"
+        else:
+            action = "Proteja os bens segurados e acompanhe as atualizações da previsão."
+            profile = "seus bens"
+
+        severity = "Risco elevado" if risk.level == RiskLevel.ALTO else "Atenção preventiva"
+        sms = self._fit_sms(f"{severity} em {customer.cidade}: {hazard}. {action}")
+        whatsapp = (
+            f"Olá, {customer.nome}. Identificamos {hazard} em {customer.cidade}, "
+            f"com possível impacto em {profile}. {action} Este é um alerta preventivo simulado."
+        )
         return CommunicationBundle(
             sms=sms,
             whatsapp=whatsapp,
-            email_subject=f"Alerta preventivo para {customer.cidade}",
-            email_body=f"Olá, {customer.nome}.\n\nA previsão indica {hazard}. {action}\n\nEste é um alerta preventivo simulado.",
+            email_subject=f"{severity}: orientação para {customer.tipo_seguro}",
+            email_body=(
+                f"Olá, {customer.nome}.\n\nA previsão para {customer.cidade} indica {hazard}, "
+                f"com possível impacto em {profile}.\n\nOrientação: {action}\n\n"
+                "Este é um alerta preventivo simulado."
+            ),
         )
 
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10), reraise=True)
@@ -149,6 +177,8 @@ class CommunicationAgent:
         prompt = f"""
 Crie três mensagens preventivas em português do Brasil.
 Use um tom claro, empático e calmo.
+Adapte as orientações ao tipo de seguro e aos perigos identificados.
+Diferencie atenção preventiva de risco elevado.
 Não use nome, telefone ou outro dado sensível.
 O SMS deve ter no máximo 160 caracteres.
 Informe que a comunicação é uma simulação.

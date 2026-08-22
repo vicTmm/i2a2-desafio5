@@ -7,7 +7,7 @@ from domain import DailyWeather, WeatherForecast
 
 
 class FakeWeatherTool:
-    def get_forecast(self, latitude: float, longitude: float) -> WeatherForecast:
+    def get_forecast(self, latitude: float, longitude: float, horizon_days: int = 3) -> WeatherForecast:
         return WeatherForecast(
             timezone="America/Sao_Paulo",
             days=[
