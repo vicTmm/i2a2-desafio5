@@ -1,11 +1,19 @@
 # Relatório Técnico — Clima Seguro
 
+**Desafio 5 — Ferramenta Inteligente para Comunicação Proativa com o Segurado**
+
+**Data:** agosto de 2026
+
+**Grupo:** InsurMinds Seguros
+
+**Integrantes:** Victor Hugo Araujo, João Carlos Mendonça, Adriéli Zacharias e Bruno Veiga
+
 ## 1. Resumo
 
-O Clima Seguro é um protótipo de comunicação preventiva para segurados.
+O Clima Seguro consiste em uma solução tecnológica de comunicação preventiva destinada a segurados.
 O sistema analisa previsões meteorológicas antes que um possível sinistro ocorra.
 
-O protótipo usa agentes especializados para separar coleta, análise, decisão e comunicação.
+A solução emprega agentes especializados para separar as etapas de coleta, análise, decisão e comunicação.
 O envio de SMS, WhatsApp e e-mail é somente uma simulação.
 
 ## 2. Objetivo
@@ -13,7 +21,7 @@ O envio de SMS, WhatsApp e e-mail é somente uma simulação.
 O sistema transforma dados meteorológicos em orientações preventivas.
 Cada orientação considera a cidade, a cobertura e o evento identificado.
 
-A solução demonstra o fluxo completo pedido pelo Desafio 5.
+A solução demonstra o fluxo completo estabelecido nos requisitos do Desafio 5.
 Ela não se conecta a sistemas reais de seguradoras.
 
 ## 3. Arquitetura
@@ -35,6 +43,25 @@ Cliente
   -> Agente de comunicação
   -> envio simulado
 ```
+
+Visão dos componentes:
+
+```text
+Interface Streamlit
+  -> Orquestrador da análise
+      -> Fonte meteorológica
+          -> Open-Meteo (previsão atual)
+          -> Cenários controlados (demonstração)
+      -> Agente de eventos
+      -> Motor determinístico de risco
+      -> Agente de comunicação
+          -> Gemini, quando configurado
+          -> Gerador local de contingência
+      -> Simulador de notificações
+          -> SMS | WhatsApp | E-mail
+```
+
+O modelo de linguagem fica restrito à redação das mensagens. A classificação do risco e a decisão de recomendar uma comunicação permanecem em regras determinísticas, testáveis e auditáveis.
 
 O orquestrador controla a sequência e registra o resumo de cada etapa.
 A interface mostra esses registros para explicar a decisão.
@@ -74,7 +101,7 @@ O SMS possui um limite de 160 caracteres.
 A Open-Meteo fornece os dados meteorológicos ao vivo.
 A consulta solicita temperatura, vento, chuva e códigos meteorológicos.
 
-Os cenários controlados permitem uma apresentação previsível.
+Os cenários controlados asseguram condições reproduzíveis para fins de avaliação.
 As opções são granizo, chuva moderada, chuva intensa, vento moderado, vento forte e tempo seguro.
 
 O usuário seleciona um período de 2, 3, 5 ou 7 dias.
@@ -127,34 +154,63 @@ Exemplo de e-mail para seguro automóvel:
 >
 > Olá, Cliente Aurora. A previsão para São Paulo, SP indica vento de até 52.0 km/h, com possível impacto em seu veículo. Guarde o veículo em local coberto e evite estacionar perto de árvores ou áreas alagáveis. Este é um alerta preventivo simulado.
 
+Exemplo para seguro residencial com chuva intensa:
+
+> Olá, Cliente Horizonte. Há previsão de chuva intensa em Salvador, BA. Verifique calhas, ralos e pontos de entrada de água, retire objetos de áreas externas e evite contato com locais alagados. Este é um alerta preventivo simulado.
+
+Exemplo para seguro empresarial com vento forte:
+
+> Atenção para vento forte em Florianópolis, SC. Proteja fachadas, placas, estoques e equipamentos externos e restrinja o acesso às áreas expostas. Este é um alerta preventivo simulado.
+
+Exemplo de tempo seguro:
+
+> Não foram identificadas condições meteorológicas relevantes para a cobertura analisada. Nenhuma notificação preventiva é recomendada neste momento.
+
 ## 8. Simulação do envio
 
-O operador seleciona SMS, WhatsApp ou e-mail depois da geração das mensagens.
+O usuário seleciona SMS, WhatsApp ou e-mail após a geração das mensagens.
 O sistema cria uma operação simulada sem chamar provedores externos.
 
 O histórico registra o identificador, a data, o cliente, o canal, o destinatário mascarado e o status.
 A interface informa que nenhuma mensagem real foi enviada.
+Para demonstrar recuperação operacional, o usuário também pode ativar uma falha controlada em um canal.
+O motivo fica registrado e o histórico completo pode ser exportado em CSV.
+
+### 8.1. Evidências demonstráveis na interface
+
+Para fins de avaliação, o fluxo completo pode ser verificado nas seguintes áreas da aplicação:
+
+1. **Nova análise:** seleção da fonte, do horizonte e dos clientes.
+2. **Processamento:** indicação das etapas executadas pelos agentes.
+3. **Resultado individual:** evento detectado, métricas meteorológicas, nível de risco e justificativa.
+4. **Comunicações:** mensagens personalizadas para SMS, WhatsApp e e-mail.
+5. **Envio simulado:** seleção dos canais e confirmação explícita de que nenhum provedor externo foi chamado.
+6. **Histórico:** protocolo, horário, cliente, canal, destinatário mascarado e situação da simulação.
+
+Essas evidências cobrem o percurso completo desde a obtenção dos dados até a geração e a simulação da comunicação.
 
 ## 9. Tecnologias
 
-- Python organiza o fluxo e as regras.
-- Streamlit fornece a interface.
+- Python 3.11 ou superior organiza o fluxo e as regras.
+- Streamlit 1.x fornece a interface.
 - Open-Meteo fornece dados meteorológicos.
-- Gemini gera as mensagens.
-- Pydantic valida entradas e saídas.
-- Tenacity adiciona novas tentativas para erros temporários.
+- Google Gen AI 1.x permite usar o Gemini para redigir mensagens quando configurado.
+- O gerador local de contingência mantém a demonstração funcional sem o Gemini.
+- Pydantic 2.x valida entradas e saídas.
+- Tenacity 9.x adiciona novas tentativas para erros temporários.
 - Docker fornece um ambiente reproduzível.
 - GitHub Actions executa os testes.
 
 ## 10. Interface e demonstração
 
 A interface usa um tema claro e responsivo.
-O operador escolhe a fonte, o período da previsão e os clientes.
+O usuário escolhe a fonte, o período da previsão e os clientes.
 
 O modo ao vivo demonstra a integração externa.
 O modo de demonstração garante exemplos para todos os eventos principais.
 
 Cada resultado mostra os indicadores, a regra, os agentes e as mensagens.
+As evidências da decisão comparam o valor meteorológico previsto ao limite configurado para a cobertura.
 Os indicadores separam riscos baixos, médios e altos.
 O histórico mostra os envios simulados da sessão.
 
@@ -162,6 +218,10 @@ O histórico mostra os envios simulados da sessão.
 
 Os testes cobrem regras, cenários, períodos, mensagens, envio simulado, interface e pacote de entrega.
 O cliente meteorológico usa timeout, novas tentativas e validação estrutural.
+
+As mensagens passam por verificações determinísticas de tamanho, conteúdo obrigatório,
+orientação preventiva e ausência de promessa de cobertura. Uma resposta generativa reprovada
+é substituída por uma mensagem local segura e tem sua origem identificada na interface.
 
 A interface mascara os telefones.
 Os logs usam o identificador numérico do cliente.
@@ -171,11 +231,14 @@ O arquivo `.env` não faz parte do repositório.
 
 ## 12. Limites
 
-As regras são adequadas para uma demonstração educacional.
+As regras foram definidas para validação conceitual da solução e para demonstração acadêmica.
 Uma seguradora precisa aprovar as regras antes de um uso real.
 
 A previsão cobre de 2 a 7 dias civis. Os dias mais distantes possuem maior incerteza.
 O sistema não possui integração com canais reais.
+O histórico existe somente durante a sessão do Streamlit.
+Mapa climático, edição visual de regras e orquestração com LangGraph foram adiados porque
+não são necessários para demonstrar o fluxo completo e aumentariam a complexidade do MVP.
 
 ## 13. Execução
 
@@ -185,10 +248,17 @@ O sistema não possui integração com canais reais.
 4. Adicione `GOOGLE_API_KEY` para usar o Gemini.
 5. Execute `python -m streamlit run app.py`.
 
-## 14. Conclusão
+## 14. Referências
 
-O protótipo atende ao fluxo pedido pelo Desafio 5.
+- Documentação do Streamlit: https://docs.streamlit.io/
+- Documentação da Open-Meteo: https://open-meteo.com/en/docs
+- Documentação da API Gemini: https://ai.google.dev/gemini-api/docs
+- Documentação do Pydantic: https://docs.pydantic.dev/
+
+## 15. Conclusão
+
+A solução desenvolvida atende ao fluxo estabelecido pelo Desafio 5.
 Ele consulta dados externos, identifica eventos, aplica regras, gera comunicações e simula o envio.
 
-Os cenários controlados tornam a apresentação previsível.
+Os cenários controlados asseguram a reprodutibilidade da avaliação.
 A arquitetura de agentes mantém responsabilidades claras e facilita futuras mudanças.

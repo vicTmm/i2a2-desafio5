@@ -1,5 +1,7 @@
 # Clima Seguro
 
+[![Testes](https://github.com/vicTmm/i2a2-desafio5/actions/workflows/tests.yml/badge.svg)](https://github.com/vicTmm/i2a2-desafio5/actions/workflows/tests.yml)
+
 Repositório público: https://github.com/vicTmm/i2a2-desafio5
 
 O Clima Seguro identifica riscos climáticos para clientes de uma seguradora.
@@ -7,6 +9,11 @@ O sistema usa quatro agentes especializados e regras explícitas para calcular o
 
 O Gemini redige o alerta, mas não participa da decisão.
 Se a chave da API não existir, o sistema cria uma mensagem local.
+
+A interface identifica a origem de cada texto como `Gemini`, `modelo local` ou
+`modelo local (contingência de validação)`. Para demonstrar o requisito de IA
+Generativa, execute a apresentação com uma chave válida e confirme a indicação
+`Texto: Gemini` no resultado.
 
 ## Fluxo
 
@@ -22,6 +29,19 @@ Agente de risco → regras por cobertura
 Agente de comunicação → Gemini ou modelo local
   ↓
 SMS, WhatsApp e e-mail simulados
+```
+
+```mermaid
+flowchart LR
+    A[Open-Meteo ou cenário] --> B[Agente meteorológico]
+    B --> C[Agente de eventos]
+    C --> D[Agente de risco]
+    D -->|risco baixo| E[Encerramento sem mensagem]
+    D -->|risco médio ou alto| F[Agente de comunicação]
+    F --> G[Validação de segurança]
+    G -->|aprovada| H[Envio simulado]
+    G -->|reprovada| I[Template seguro de contingência]
+    I --> H
 ```
 
 O protótipo não envia mensagens reais.
@@ -49,6 +69,8 @@ A interface identifica os cenários controlados como dados simulados.
 
 Uma tempestade produz, no mínimo, risco médio.
 As regras ficam em `risk_engine.py` e podem mudar conforme a política da seguradora.
+Os limites são carregados de `data/risk_rules.json`, sem necessidade de alterar o motor.
+Cada decisão apresenta cobertura, valor previsto, limite aplicado e nível resultante.
 
 ## Pré-requisitos
 
@@ -89,6 +111,12 @@ As regras ficam em `risk_engine.py` e podem mudar conforme a política da segura
    python -m pip install -r requirements.txt
    ```
 
+   Para reproduzir exatamente as versões validadas durante o desenvolvimento:
+
+   ```bash
+   python -m pip install -r requirements.txt -c constraints.txt
+   ```
+
 5. Copie `.env.example` para `.env`.
 
 6. Adicione `GOOGLE_API_KEY` ao arquivo `.env` para usar o Gemini.
@@ -110,6 +138,10 @@ As regras ficam em `risk_engine.py` e podem mudar conforme a política da segura
 4. Selecione `Simulação` para demonstrar os cenários controlados.
 
 5. Depois da análise, selecione os canais e use `Simular envio`.
+
+6. Para demonstrar tratamento de erros, marque `Demonstrar falha controlada no primeiro canal`.
+
+7. Exporte o histórico em CSV ao final da simulação.
 
 O histórico registra a operação simulada. O sistema não envia mensagens reais.
 
