@@ -378,58 +378,36 @@ def render_policyholder_view(customers: list[Customer]) -> None:
         help="Provedor meteorológico integrado.",
     )
 
-    # Contextual Risk Scenario & Asset-Specific Guidance (Full-width clean card)
-    st.markdown("### Avaliação de Risco & Impacto no Bem Segurado")
+    # Contextual Risk Scenario & Asset-Specific Guidance (Single flat, clean card)
+    st.markdown("### Avaliação de Risco & Recomendações")
     with st.container(border=True):
-        st.markdown("#### Cenário na sua Região")
-        st.write(result.risk.reason)
-
+        col_scenario, col_advice = st.columns([1, 1])
         insurance_lower = result.customer.tipo_seguro.lower()
-        if "automóvel" in insurance_lower:
-            st.markdown(
-                """
-                <div class="action-card" style="margin-top: 0.75rem; margin-bottom: 0;">
-                    <div class="action-card-header">
-                        <span class="action-card-tag">Automóvel</span>
-                        <span>Recomendação para o Veículo</span>
-                    </div>
-                    <p style="margin: 0; font-size: 0.85rem; color: #52525B; line-height: 1.45;">
-                        Possibilidade de granizo ou alagamento em vias públicas. Mantenha o veículo em local coberto, evite estacionar sob árvores e não trafegue por vias com histórico de alagamento durante os períodos de instabilidade.
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        elif "residencial" in insurance_lower:
-            st.markdown(
-                """
-                <div class="action-card" style="margin-top: 0.75rem; margin-bottom: 0;">
-                    <div class="action-card-header">
-                        <span class="action-card-tag">Residencial</span>
-                        <span>Recomendação para o Imóvel</span>
-                    </div>
-                    <p style="margin: 0; font-size: 0.85rem; color: #52525B; line-height: 1.45;">
-                        Ventos fortes e chuvas intensas podem causar sobrecarga de calhas e destelhamento. Recolha objetos soltos em áreas externas, verifique a fixação de telhas e certifique-se de que ralos estejam desobstruídos.
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        elif "empresarial" in insurance_lower:
-            st.markdown(
-                """
-                <div class="action-card" style="margin-top: 0.75rem; margin-bottom: 0;">
-                    <div class="action-card-header">
-                        <span class="action-card-tag">Empresarial</span>
-                        <span>Recomendação para a Operação</span>
-                    </div>
-                    <p style="margin: 0; font-size: 0.85rem; color: #52525B; line-height: 1.45;">
-                        Verifique calhas industriais, eleve estoques e equipamentos elétricos sensíveis do solo e instrua a equipe operacional sobre os procedimentos de segurança patrimonial durante o período previsto.
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        
+        with col_scenario:
+            st.markdown("**Cenário na sua Região**")
+            st.caption("Parecer meteorológico emitido:")
+            st.write(result.risk.reason)
+            
+        with col_advice:
+            st.markdown(f"**Orientação para o Seguro {result.customer.tipo_seguro}**")
+            st.caption("Medidas de proteção para o seu bem segurado:")
+            if "automóvel" in insurance_lower:
+                st.write(
+                    "Mantenha o veículo em garagem coberta, evite estacionar sob árvores ou estruturas frágeis e evite trafegar por vias com risco de alagamento durante os períodos de instabilidade."
+                )
+            elif "residencial" in insurance_lower:
+                st.write(
+                    "Recolha objetos soltos em áreas externas, certifique-se de que calhas e ralos estejam desobstruídos e mantenha janelas e portas bem vedadas."
+                )
+            elif "empresarial" in insurance_lower:
+                st.write(
+                    "Proteja estoques e equipamentos elétricos sensíveis, inspecione a drenagem industrial e instrua a equipe de operações sobre os procedimentos preventivos vigentes."
+                )
+            else:
+                st.write(
+                    "Acompanhe as condições meteorológicas locais e adote os cuidados necessários para a proteção do seu patrimônio."
+                )
 
     # Active Policy Coverage Details & Emergency Help
     st.markdown("### Cobertura da Apólice & Assistência 24h")
