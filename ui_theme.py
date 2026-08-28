@@ -112,7 +112,13 @@ def theme_css() -> str:
     .st-key-analysis_panel h3 { margin-bottom: 0.75rem; }
     
     /* Form & Input Controls - Shadcn Input */
-    [data-testid="stButtonGroup"] { background: transparent; }
+    [data-testid="stButtonGroup"] {
+        background: transparent;
+        gap: 0.45rem !important;
+    }
+    [data-testid="stButtonGroup"] > div {
+        gap: 0.45rem !important;
+    }
     [data-testid="stButtonGroup"] button {
         background: #FFFFFF !important;
         border: 1px solid #E4E4E7 !important;
@@ -121,6 +127,10 @@ def theme_css() -> str:
         border-radius: 6px !important;
         font-weight: 500;
         font-size: 0.85rem;
+        margin-right: 0.35rem !important;
+    }
+    [data-testid="stButtonGroup"] button:last-child {
+        margin-right: 0 !important;
     }
     [data-testid="stButtonGroup"] button[aria-pressed="true"] {
         background: #18181B !important;
