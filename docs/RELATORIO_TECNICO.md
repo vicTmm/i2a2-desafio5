@@ -2,8 +2,6 @@
 
 **Desafio 5 — Ferramenta Inteligente para Comunicação Proativa com o Segurado**
 
-**Data:** agosto de 2026
-
 **Grupo:** InsurMinds Seguros
 
 **Integrantes:** Victor Hugo Araujo, João Carlos Mendonça, Adriéli Zacharias e Bruno Veiga
@@ -180,12 +178,12 @@ O motivo fica registrado e o histórico completo pode ser exportado em CSV.
 
 Para fins de avaliação, o fluxo completo pode ser verificado nas seguintes áreas da aplicação:
 
-1. **Nova análise:** seleção da fonte, do horizonte e dos clientes.
-2. **Processamento:** indicação das etapas executadas pelos agentes.
-3. **Resultado individual:** evento detectado, métricas meteorológicas, nível de risco e justificativa.
-4. **Comunicações:** mensagens personalizadas para SMS, WhatsApp e e-mail.
-5. **Envio simulado:** seleção dos canais e confirmação explícita de que nenhum provedor externo foi chamado.
-6. **Histórico:** protocolo, horário, cliente, canal, destinatário mascarado e situação da simulação.
+1. Nova análise: seleção da fonte, do horizonte e dos clientes.
+2. Processamento: indicação das etapas executadas pelos agentes.
+3. Resultado individual: evento detectado, métricas meteorológicas, nível de risco e justificativa.
+4. Comunicações: mensagens personalizadas para SMS, WhatsApp e e-mail.
+5. Envio simulado: seleção dos canais e confirmação explícita de que nenhum provedor externo foi chamado.
+6. Histórico: protocolo, horário, cliente, canal, destinatário mascarado e situação da simulação.
 
 Essas evidências cobrem o percurso completo desde a obtenção dos dados até a geração e a simulação da comunicação.
 
