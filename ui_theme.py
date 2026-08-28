@@ -111,32 +111,38 @@ def theme_css() -> str:
     .st-key-customer_panel { margin-top: 1rem; }
     .st-key-analysis_panel h3 { margin-bottom: 0.75rem; }
     
-    /* Form & Input Controls - Shadcn Input */
+    /* Form & Input Controls - Shadcn Segmented Control with Individual Spacing */
     [data-testid="stButtonGroup"] {
-        background: transparent;
-        gap: 0.45rem !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
     }
-    [data-testid="stButtonGroup"] > div {
-        gap: 0.45rem !important;
+    [data-testid="stButtonGroup"] > div,
+    [data-testid="stButtonGroup"] > div > div {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        gap: 0.55rem !important;
+        display: flex !important;
     }
     [data-testid="stButtonGroup"] button {
         background: #FFFFFF !important;
         border: 1px solid #E4E4E7 !important;
-        color: #52525B !important;
-        min-height: 38px;
         border-radius: 6px !important;
-        font-weight: 500;
-        font-size: 0.85rem;
-        margin-right: 0.35rem !important;
-    }
-    [data-testid="stButtonGroup"] button:last-child {
-        margin-right: 0 !important;
+        color: #52525B !important;
+        min-height: 38px !important;
+        font-weight: 500 !important;
+        font-size: 0.85rem !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+        transition: all 0.15s ease !important;
     }
     [data-testid="stButtonGroup"] button[aria-pressed="true"] {
         background: #18181B !important;
         border-color: #18181B !important;
         color: #FAFAFA !important;
-        font-weight: 600;
+        font-weight: 600 !important;
     }
     [data-testid="stButtonGroup"] button:hover {
         background: #F4F4F5 !important;
@@ -346,53 +352,6 @@ def theme_css() -> str:
     .policyholder-hero-high { border-left: 4px solid #EF4444; }
     .policyholder-hero-medium { border-left: 4px solid #F59E0B; }
     .policyholder-hero-low { border-left: 4px solid #10B981; }
-    
-    .action-card {
-        background: #FFFFFF;
-        border: 1px solid #E4E4E7;
-        border-radius: 8px;
-        padding: 1rem 1.15rem;
-        margin-bottom: 0.75rem;
-    }
-    .action-card-header {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-weight: 650;
-        color: #18181B;
-        font-size: 0.92rem;
-        margin-bottom: 0.25rem;
-    }
-    .action-card-tag {
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #52525B;
-        background: #F4F4F5;
-        border-radius: 4px;
-        padding: 0.1rem 0.4rem;
-    }
-    
-    .checklist-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.65rem;
-        background: #FAFAFA;
-        border: 1px solid #E4E4E7;
-        border-radius: 6px;
-        padding: 0.75rem 0.85rem;
-        margin-bottom: 0.5rem;
-        font-size: 0.85rem;
-    }
-    .checklist-badge {
-        background: #18181B;
-        color: #FAFAFA;
-        border-radius: 4px;
-        padding: 0.1rem 0.4rem;
-        font-weight: 700;
-        font-size: 0.72rem;
-        flex-shrink: 0;
-    }
     
     .channel-box, .chat-bubble, .imessage-shot, .whatsapp-shot, .gmail-window {
         background: #FAFAFA;
