@@ -16,6 +16,7 @@ EXCLUDED_PARTS = {
     ".task-temp",
     "__pycache__",
     "dist",
+    "tmp",
 }
 EXCLUDED_NAMES = {".env", "app.log"}
 EXCLUDED_SUFFIXES = {".log", ".pyc"}
