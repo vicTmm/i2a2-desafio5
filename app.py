@@ -378,36 +378,6 @@ def render_policyholder_view(customers: list[Customer]) -> None:
         help="Provedor meteorológico integrado.",
     )
 
-    # Contextual Risk Scenario & Asset-Specific Guidance (Single flat, clean card)
-    st.markdown("### Avaliação de Risco & Recomendações")
-    with st.container(border=True):
-        col_scenario, col_advice = st.columns([1, 1])
-        insurance_lower = result.customer.tipo_seguro.lower()
-        
-        with col_scenario:
-            st.markdown("**Cenário na sua Região**")
-            st.caption("Parecer meteorológico emitido:")
-            st.write(result.risk.reason)
-            
-        with col_advice:
-            st.markdown(f"**Orientação para o Seguro {result.customer.tipo_seguro}**")
-            st.caption("Medidas de proteção para o seu bem segurado:")
-            if "automóvel" in insurance_lower:
-                st.write(
-                    "Mantenha o veículo em garagem coberta, evite estacionar sob árvores ou estruturas frágeis e evite trafegar por vias com risco de alagamento durante os períodos de instabilidade."
-                )
-            elif "residencial" in insurance_lower:
-                st.write(
-                    "Recolha objetos soltos em áreas externas, certifique-se de que calhas e ralos estejam desobstruídos e mantenha janelas e portas bem vedadas."
-                )
-            elif "empresarial" in insurance_lower:
-                st.write(
-                    "Proteja estoques e equipamentos elétricos sensíveis, inspecione a drenagem industrial e instrua a equipe de operações sobre os procedimentos preventivos vigentes."
-                )
-            else:
-                st.write(
-                    "Acompanhe as condições meteorológicas locais e adote os cuidados necessários para a proteção do seu patrimônio."
-                )
 
     # Active Policy Coverage Details & Emergency Help
     st.markdown("### Cobertura da Apólice & Assistência 24h")
