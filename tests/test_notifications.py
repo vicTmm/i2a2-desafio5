@@ -37,6 +37,17 @@ class NotificationSimulationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             simulate_notification_delivery(self.customer, ["Telegram"])
 
+    def test_controlled_failure_is_auditable(self) -> None:
+        attempts = simulate_notification_delivery(
+            self.customer,
+            ["SMS", "WhatsApp"],
+            operation_id="SIM-FALHA",
+            fail_channels={"WhatsApp"},
+        )
+        self.assertEqual(attempts[0].status, "Entregue (simulado)")
+        self.assertEqual(attempts[1].status, "Falha (simulada)")
+        self.assertEqual(attempts[1].failure_reason, "Indisponibilidade simulada do canal")
+
     def test_old_customer_without_email_remains_compatible(self) -> None:
         del self.customer.__dict__["email"]
         attempts = simulate_notification_delivery(

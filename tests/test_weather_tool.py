@@ -19,6 +19,14 @@ class WeatherToolTest(unittest.TestCase):
         with self.assertRaisesRegex(WeatherServiceError, "Não foi possível acessar"):
             tool.get_forecast(-23.5, -46.6)
 
+    def test_timeout_has_a_safe_message(self) -> None:
+        session = Mock(spec=requests.Session)
+        session.get.side_effect = requests.Timeout("timeout")
+        tool = WeatherTool(timeout_seconds=0.01, session=session)
+
+        with self.assertRaisesRegex(WeatherServiceError, "demorou mais que o esperado"):
+            tool.get_forecast(-23.5, -46.6)
+
     def test_parse_valid_response(self) -> None:
         result = WeatherTool._parse(
             {

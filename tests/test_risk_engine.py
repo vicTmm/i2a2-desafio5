@@ -28,6 +28,9 @@ class RiskEngineTest(unittest.TestCase):
         result = assess_risk("Automóvel", forecast(rain=10))
         self.assertEqual(result.level, RiskLevel.ALTO)
         self.assertTrue(result.notify)
+        self.assertEqual(result.evidence[0].metric, "Chuva máxima")
+        self.assertEqual(result.evidence[0].observed_value, 10)
+        self.assertEqual(result.evidence[0].threshold, 10)
 
     def test_hail_is_high_for_automobile(self) -> None:
         result = assess_risk("Automóvel", forecast(code=96))
@@ -46,6 +49,7 @@ class RiskEngineTest(unittest.TestCase):
         result = assess_risk("Viagem", forecast(rain=100, wind=100))
         self.assertEqual(result.level, RiskLevel.BAIXO)
         self.assertFalse(result.notify)
+        self.assertEqual(result.evidence, [])
 
 
 if __name__ == "__main__":
