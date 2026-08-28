@@ -15,6 +15,7 @@ def simulate_notification_delivery(
     *,
     created_at: datetime | None = None,
     operation_id: str | None = None,
+    fail_channels: set[str] | None = None,
 ) -> list[NotificationAttempt]:
     """Create an auditable delivery simulation without contacting providers."""
     invalid = set(channels) - set(CHANNELS)
@@ -23,6 +24,10 @@ def simulate_notification_delivery(
 
     timestamp = created_at or datetime.now().astimezone()
     identifier = operation_id or f"SIM-{uuid4().hex[:8].upper()}"
+    controlled_failures = fail_channels or set()
+    invalid_failures = controlled_failures - set(CHANNELS)
+    if invalid_failures:
+        raise ValueError(f"Canais de falha inválidos: {', '.join(sorted(invalid_failures))}")
     attempts = []
     for channel in channels:
         # getattr keeps simulations compatible with Customer instances that
@@ -39,7 +44,8 @@ def simulate_notification_delivery(
                 customer_name=customer.nome,
                 channel=channel,
                 recipient=recipient,
-                status="Entregue (simulado)",
+                status="Falha (simulada)" if channel in controlled_failures else "Entregue (simulado)",
+                failure_reason="Indisponibilidade simulada do canal" if channel in controlled_failures else None,
                 created_at=timestamp,
             )
         )

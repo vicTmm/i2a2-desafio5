@@ -7,7 +7,9 @@
     "longitude": -46.6333,
     "tipo_seguro": "Automóvel",
     "telefone": "+5500000000001",
-    "email": "aurora@example.com"
+    "email": "aurora@example.com",
+    "policy_number": "AUTO-0001",
+    "preferred_channel": "WhatsApp"
   },
   {
     "id": 2,
@@ -17,7 +19,9 @@
     "longitude": -43.1729,
     "tipo_seguro": "Residencial",
     "telefone": "+5500000000002",
-    "email": "brisa@example.com"
+    "email": "brisa@example.com",
+    "policy_number": "RES-0002",
+    "preferred_channel": "E-mail"
   },
   {
     "id": 3,
@@ -27,7 +31,9 @@
     "longitude": -51.2177,
     "tipo_seguro": "Automóvel",
     "telefone": "+5500000000003",
-    "email": "cais@example.com"
+    "email": "cais@example.com",
+    "policy_number": "AUTO-0003",
+    "preferred_channel": "SMS"
   },
   {
     "id": 4,
@@ -37,7 +43,9 @@
     "longitude": -38.5014,
     "tipo_seguro": "Residencial e Automóvel",
     "telefone": "+5500000000004",
-    "email": "duna@example.com"
+    "email": "duna@example.com",
+    "policy_number": "MULTI-0004",
+    "preferred_channel": "WhatsApp"
   },
   {
     "id": 5,
@@ -47,6 +55,8 @@
     "longitude": -48.5480,
     "tipo_seguro": "Empresarial",
     "telefone": "+5500000000005",
-    "email": "estrela@example.com"
+    "email": "estrela@example.com",
+    "policy_number": "EMP-0005",
+    "preferred_channel": "E-mail"
   }
 ]

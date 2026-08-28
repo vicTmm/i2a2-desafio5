@@ -1,0 +1,20 @@
+{
+  "automovel": {
+    "medium_rain": 5,
+    "high_rain": 10,
+    "medium_wind": 30,
+    "high_wind": 40
+  },
+  "residencial": {
+    "medium_rain": 15,
+    "high_rain": 30,
+    "medium_wind": 40,
+    "high_wind": 60
+  },
+  "empresarial": {
+    "medium_rain": 10,
+    "high_rain": 20,
+    "medium_wind": 35,
+    "high_wind": 50
+  }
+}

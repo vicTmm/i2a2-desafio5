@@ -20,6 +20,8 @@ class Customer(BaseModel):
     tipo_seguro: str = Field(min_length=1)
     telefone: str = Field(min_length=8)
     email: str | None = None
+    policy_number: str | None = None
+    preferred_channel: str | None = None
 
 
 class DailyWeather(BaseModel):
@@ -44,11 +46,23 @@ class RiskLevel(IntEnum):
     ALTO = 2
 
 
+class RiskEvidence(BaseModel):
+    coverage: str
+    metric: str
+    observed_value: float | str
+    operator: str = ">="
+    threshold: float | str
+    unit: str = ""
+    resulting_level: RiskLevel
+    matched: bool = True
+
+
 class RiskAssessment(BaseModel):
     notify: bool
     level: RiskLevel
     reason: str
     hazards: list[str] = Field(default_factory=list)
+    evidence: list[RiskEvidence] = Field(default_factory=list)
 
 
 class DataSource(str, Enum):
@@ -69,6 +83,12 @@ class CommunicationBundle(BaseModel):
     email_body: str
 
 
+class CommunicationReview(BaseModel):
+    approved: bool
+    checks: dict[str, bool]
+    issues: list[str] = Field(default_factory=list)
+
+
 class AgentStep(BaseModel):
     agent: str
     status: str = "concluído"
@@ -81,9 +101,12 @@ class PipelineResult(BaseModel):
     risk: RiskAssessment
     source: DataSource = DataSource.LIVE
     source_label: str = "Open-Meteo"
+    source_status: str = "Dados obtidos com sucesso"
+    analyzed_at: datetime = Field(default_factory=lambda: datetime.now().astimezone())
     scenario: str | None = None
     events: list[ClimateEvent] = Field(default_factory=list)
     communications: CommunicationBundle | None = None
+    communication_review: CommunicationReview | None = None
     steps: list[AgentStep] = Field(default_factory=list)
     message: str | None = None
     message_source: str | None = None
@@ -97,6 +120,7 @@ class NotificationAttempt(BaseModel):
     channel: str
     recipient: str
     status: str
+    failure_reason: str | None = None
     created_at: datetime
     simulated: bool = True
 

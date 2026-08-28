@@ -5,6 +5,7 @@ import logging
 from agents.specialized_agents import CommunicationAgent, EventAgent, RiskAgent, WeatherAgent
 from domain import DEFAULT_HORIZON_DAYS, SUPPORTED_HORIZONS, AgentStep, Customer, DataSource, PipelineResult
 from tools.weather_tool import WeatherTool
+from message_validation import review_communications
 
 
 logger = logging.getLogger("insurance_pipeline")
@@ -55,9 +56,11 @@ def run_insurance_pipeline(
     )
 
     communications = None
+    communication_review = None
     message_source = None
     if risk.notify:
         communications, message_source = communication_agent.run(customer, risk)
+        communication_review = review_communications(communications)
         communication_summary = f"Gerou mensagens para SMS, WhatsApp e e-mail com {message_source}."
     else:
         communication_summary = "Não gerou mensagens, pois não há necessidade de comunicação preventiva."
@@ -70,9 +73,15 @@ def run_insurance_pipeline(
         risk=risk,
         source=selected_source,
         source_label=source_label,
+        source_status=(
+            "Cenário controlado carregado"
+            if selected_source == DataSource.DEMO
+            else "Dados obtidos com sucesso"
+        ),
         scenario=scenario if selected_source == DataSource.DEMO else None,
         events=events,
         communications=communications,
+        communication_review=communication_review,
         steps=steps,
         message=communications.sms if communications else None,
         message_source=message_source,

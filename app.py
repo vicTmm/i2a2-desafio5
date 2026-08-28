@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 import json
 from html import escape
 from pathlib import Path
@@ -27,7 +29,7 @@ from ui_theme import theme_css
 
 load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent
-SESSION_SCHEMA_VERSION = 2
+SESSION_SCHEMA_VERSION = 3
 
 st.set_page_config(page_title="Clima Seguro", page_icon="◌", layout="wide")
 st.markdown(theme_css(), unsafe_allow_html=True)
@@ -57,15 +59,35 @@ def customer_table(customers: list[Customer]) -> str:
         f"<td>{escape(customer.nome)}</td>"
         f"<td>{escape(customer.cidade)}</td>"
         f"<td>{escape(customer.tipo_seguro)}</td>"
+        f"<td>{escape(customer.preferred_channel or 'Não informado')}</td>"
         f"<td>{escape(mask_phone(customer.telefone))}</td>"
         "</tr>"
         for customer in customers
     )
     return (
         '<div class="customer-table-wrap"><table class="customer-table">'
-        "<thead><tr><th>Cliente</th><th>Cidade</th><th>Seguro</th><th>Telefone</th></tr></thead>"
+        "<thead><tr><th>Cliente</th><th>Cidade</th><th>Seguro</th><th>Canal preferencial</th><th>Telefone</th></tr></thead>"
         f"<tbody>{rows}</tbody></table></div>"
     )
+
+
+def notification_history_csv(history: list[dict]) -> str:
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["operação", "data_hora", "cliente", "canal", "destinatário", "status", "motivo_falha"])
+    for item in history:
+        writer.writerow(
+            [
+                item["operation_id"],
+                item["created_at"].isoformat(),
+                item["customer_name"],
+                item["channel"],
+                item["recipient"],
+                item["status"],
+                item.get("failure_reason") or "",
+            ]
+        )
+    return output.getvalue()
 
 
 def show_result(result: PipelineResult) -> None:
@@ -83,6 +105,11 @@ def show_result(result: PipelineResult) -> None:
         with header:
             st.subheader(result.customer.nome)
             st.caption(f"{result.customer.cidade} · {result.customer.tipo_seguro}")
+            if result.customer.policy_number or result.customer.preferred_channel:
+                st.caption(
+                    f"Apólice: {result.customer.policy_number or 'não informada'} · "
+                    f"canal preferencial: {result.customer.preferred_channel or 'não informado'}"
+                )
         with risk_column:
             st.markdown(f'<p class="{css_class}">Risco {label}</p>', unsafe_allow_html=True)
 
@@ -95,6 +122,29 @@ def show_result(result: PipelineResult) -> None:
             help="Quantidade de dias da previsão meteorológica usada para calcular o risco.",
         )
         st.write(result.risk.reason)
+        st.caption(
+            f"Fonte: {result.source_label} · {result.source_status} · "
+            f"consulta em {result.analyzed_at.strftime('%d/%m/%Y %H:%M:%S')}"
+        )
+
+        if result.risk.evidence:
+            with st.expander("Por que este risco foi classificado assim?", expanded=True):
+                st.caption("Valores observados comparados às regras configuradas para cada cobertura.")
+                st.dataframe(
+                    [
+                        {
+                            "Cobertura": item.coverage.title(),
+                            "Indicador": item.metric,
+                            "Valor previsto": f"{item.observed_value} {item.unit}".strip(),
+                            "Comparação": item.operator,
+                            "Limite da regra": f"{item.threshold} {item.unit}".strip(),
+                            "Resultado": item.resulting_level.name.title(),
+                        }
+                        for item in result.risk.evidence
+                    ],
+                    width="stretch",
+                    hide_index=True,
+                )
 
         with st.expander("Fluxo dos agentes", expanded=True):
             for index, step in enumerate(result.steps, start=1):
@@ -116,6 +166,11 @@ def show_result(result: PipelineResult) -> None:
                 st.markdown(f"**Assunto:** {result.communications.email_subject}")
                 st.info(result.communications.email_body)
             st.caption(f"Texto: {result.message_source}. Envio simulado. Nenhuma mensagem foi enviada.")
+            if result.communication_review:
+                review_label = "Mensagem aprovada pelas verificações" if result.communication_review.approved else "Mensagem requer revisão"
+                with st.expander(review_label, expanded=not result.communication_review.approved):
+                    for check, passed in result.communication_review.checks.items():
+                        st.write(f"{'✅' if passed else '❌'} {check}")
             st.markdown("#### Simular envio")
             st.caption("Escolha os canais. A operação será registrada, mas nenhum provedor externo será chamado.")
             channels = st.multiselect(
@@ -124,12 +179,18 @@ def show_result(result: PipelineResult) -> None:
                 default=CHANNELS,
                 key=f"notification_channels_{result.customer.id}",
             )
+            simulate_failure = st.checkbox(
+                "Demonstrar falha controlada no primeiro canal",
+                key=f"simulate_failure_{result.customer.id}",
+                help="Recurso didático: produz uma falha previsível sem chamar provedores externos.",
+            )
             if st.button(
                 "Simular envio",
                 key=f"simulate_delivery_{result.customer.id}",
                 disabled=not channels,
             ):
-                attempts = simulate_notification_delivery(result.customer, channels)
+                fail_channels = {channels[0]} if simulate_failure and channels else set()
+                attempts = simulate_notification_delivery(result.customer, channels, fail_channels=fail_channels)
                 history = st.session_state.setdefault("notification_history", [])
                 history.extend(attempt.model_dump() for attempt in attempts)
                 st.success(
@@ -283,6 +344,11 @@ if results or errors:
     if history:
         with st.expander(f"Histórico de envios simulados ({len(history)})", expanded=True):
             st.warning("Ambiente de demonstração: nenhuma mensagem real foi enviada.")
+            delivered = sum(item["status"] == "Entregue (simulado)" for item in history)
+            failed = len(history) - delivered
+            delivered_column, failed_column = st.columns(2)
+            delivered_column.metric("Entregues (simulado)", delivered)
+            failed_column.metric("Falhas (simuladas)", failed)
             st.dataframe(
                 [
                     {
@@ -292,11 +358,18 @@ if results or errors:
                         "Canal": item["channel"],
                         "Destinatário": item["recipient"],
                         "Status": item["status"],
+                        "Motivo da falha": item.get("failure_reason") or "—",
                     }
                     for item in reversed(history)
                 ],
                 width="stretch",
                 hide_index=True,
+            )
+            st.download_button(
+                "Exportar histórico em CSV",
+                data=notification_history_csv(history),
+                file_name="historico-envios-simulados.csv",
+                mime="text/csv",
             )
 else:
     st.markdown(

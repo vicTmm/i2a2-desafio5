@@ -19,6 +19,7 @@ from domain import (
     WeatherForecast,
 )
 from risk_engine import assess_risk
+from message_validation import review_communications
 from tools.scenario_tool import ScenarioTool
 from tools.weather_tool import WeatherTool
 
@@ -192,6 +193,10 @@ Motivo: {risk.reason}
             generated.sms = self._fit_sms(generated.sms)
             generated.whatsapp = f"Olá, {customer.nome}. {generated.whatsapp}"
             generated.email_body = f"Olá, {customer.nome}.\n\n{generated.email_body}"
+            review = review_communications(generated)
+            if not review.approved:
+                logger.warning("Mensagem do Gemini reprovada: %s", "; ".join(review.issues))
+                return fallback, "modelo local (contingência de validação)"
             return generated, "Gemini"
         except Exception:
             logger.exception("O Gemini falhou. O agente usará as mensagens locais.")
