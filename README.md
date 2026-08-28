@@ -1,7 +1,5 @@
 # Clima Seguro
 
-[![Testes](https://github.com/vicTmm/i2a2-desafio5/actions/workflows/tests.yml/badge.svg)](https://github.com/vicTmm/i2a2-desafio5/actions/workflows/tests.yml)
-
 Repositório público: https://github.com/vicTmm/i2a2-desafio5
 
 O Clima Seguro identifica riscos climáticos para clientes de uma seguradora.
