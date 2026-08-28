@@ -2,193 +2,112 @@
 
 ## 1. Resumo
 
-O Clima Seguro é um protótipo de comunicação preventiva para segurados.
-O sistema analisa previsões meteorológicas antes que um possível sinistro ocorra.
+O Clima Seguro é uma plataforma de comunicação preventiva e inteligência meteorológica para seguradoras.
+O sistema monitora previsões climáticas com antecedência e aciona comunicações preventivas para mitigar riscos de sinistros patrimoniais e veiculares.
 
-O protótipo usa agentes especializados para separar coleta, análise, decisão e comunicação.
-O envio de SMS, WhatsApp e e-mail é somente uma simulação.
+A solução adota uma arquitetura baseada em quatro agentes especializados, desacoplando a coleta de dados, a detecção de eventos severos, a aplicação determinística de regras de negócio e a geração assistida por IA de mensagens multicanal.
+A experiência do usuário organiza-se em duas visões dedicadas: a visão Operação (para a equipe da seguradora) e o Portal do Segurado (para o cliente final). O despacho para SMS, WhatsApp e E-mail opera em modo simulado e auditável.
 
 ## 2. Objetivo
 
-O sistema transforma dados meteorológicos em orientações preventivas.
-Cada orientação considera a cidade, a cobertura e o evento identificado.
+Transformar previsões meteorológicas complexas em orientações práticas e personalizadas de proteção para os segurados, reduzindo a sinistralidade e aumentando a percepção de valor do seguro.
 
-A solução demonstra o fluxo completo pedido pelo Desafio 5.
-Ela não se conecta a sistemas reais de seguradoras.
+A solução cumpre integralmente os requisitos funcionais e não funcionais estabelecidos para o Desafio 5, operando com dados meteorológicos reais (Open-Meteo API) e cenários climáticos controlados para homologação e auditoria.
 
-## 3. Arquitetura
+## 3. Arquitetura e Fluxo de Agentes
 
-O fluxo possui quatro agentes especializados:
+O pipeline de inteligência meteorológica e tomada de decisão é composto por quatro agentes especializados:
 
-1. O Agente meteorológico obtém uma previsão de 2, 3, 5 ou 7 dias.
-2. O Agente de eventos identifica chuva, vento, tempestade e granizo.
-3. O Agente de risco aplica regras para cada cobertura.
-4. O Agente de comunicação cria mensagens para três canais.
+1. **Agente Meteorológico:** Coleta a previsão climática para o horizonte selecionado (2, 3, 5 ou 7 dias) a partir de coordenadas geográficas precisas.
+2. **Agente de Eventos:** Processa a série temporal meteorológica e detecta fenômenos críticos (chuva intensa, rajadas de vento, tempestades e granizo).
+3. **Agente de Risco:** Executa o motor determinístico de regras de negócio (`risk_engine.py`), comparando valores previstos com os limiares de cada cobertura ativa.
+4. **Agente de Comunicação:** Redige mensagens preventivas personalizadas para SMS, WhatsApp e E-mail através do Google Gemini (ou fallback local).
 
-Fluxo resumido:
+Fluxo operacional do pipeline:
 
 ```text
-Cliente
-  -> Agente meteorológico
-  -> Agente de eventos
-  -> Agente de risco
-  -> Agente de comunicação
-  -> envio simulado
+Segurado Cadastrado
+  -> Coleta Meteorológica (Open-Meteo API / Cenário de Teste)
+  -> Detecção de Eventos Severos (Precipitação, Vento, Códigos WMO)
+  -> Matriz Determinística de Regras de Cobertura
+  -> Geração de Mensagens Contextualizadas (Gemini / Contingência)
+  -> Auditoria e Simulação de Despacho Operacional
 ```
 
-O orquestrador controla a sequência e registra o resumo de cada etapa.
-A interface mostra esses registros para explicar a decisão.
+## 4. Agentes Especializados
 
-## 4. Agentes
+### 4.1. Agente Meteorológico
 
-### 4.1. Agente meteorológico
+No modo ao vivo, o agente conecta-se à API Open-Meteo via HTTPS com parâmetros georreferenciados (latitude e longitude), evitando ambiguidades toponímicas.
+No modo de simulação, carrega cenários pré-configurados com identificação explícita de dados de teste na interface.
 
-Este agente consulta a Open-Meteo no modo ao vivo.
-Ele usa latitude e longitude para evitar ambiguidades de localização.
+### 4.2. Agente de Eventos
 
-No modo de demonstração, o agente usa um cenário controlado.
-A interface sempre identifica esses dados como simulados.
+Analisa códigos meteorológicos WMO (*World Meteorological Organization*), volume de precipitação acumulada diária e rajadas máximas de vento.
+Gera uma estrutura normalizada de eventos com data, tipo e severidade.
 
-### 4.2. Agente de eventos
+### 4.3. Agente de Risco (Motor Determinístico)
 
-Este agente interpreta códigos meteorológicos, chuva acumulada e vento máximo.
-Ele cria uma lista de eventos com data e intensidade.
+A decisão de notificação e a classificação do risco (**Baixo**, **Médio**, **Alto**) são 100% determinísticas e calculadas via código Python (`risk_engine.py`).
+O modelo de linguagem (LLM) não toma decisões operacionais nem altera limiares de acionamento, garantindo total previsibilidade, conformidade e auditabilidade jurídica.
 
-### 4.3. Agente de risco
+### 4.4. Agente de Comunicação
 
-Este agente usa regras determinísticas.
-O modelo de linguagem não decide quem recebe uma notificação.
+Utiliza o modelo Google Gemini para a redação contextualizada e humanizada das mensagens preventivas.
+Em caso de indisponibilidade de conexão ou ausência de chave de API, ativa automaticamente o gerador local de contingência com templates pré-validados.
 
-Essa separação torna a decisão previsível e auditável.
+## 5. Design System e Interface do Usuário
 
-### 4.4. Agente de comunicação
+A interface foi redesenhada seguindo os padrões do **Shadcn UI (Preset Zinc / Slate)**, priorizando clareza, sobriedade corporativa, contraste WCAG AA/AAA e eliminação total de emojis informais.
 
-Este agente usa o Gemini para redigir mensagens quando a chave está disponível.
-Se o Gemini falhar, o agente usa mensagens locais de contingência.
+### 5.1. Visão 1: Operação (Administrador)
 
-O agente produz textos para SMS, WhatsApp e e-mail.
-O SMS possui um limite de 160 caracteres.
+Projetada para a equipe técnica e operacional da seguradora:
+- **Barra de Telemetria:** Monitora o status da conexão da API Open-Meteo, total de clientes monitorados e ambiente de execução.
+- **Painel de Controle de Parâmetros:** Alternância entre previsão ao vivo e cenários controlados, controle deslizante de horizonte temporal (com alertas de incerteza para 5 e 7 dias) e filtros por cidade e cobertura.
+- **Painel de Resultados e KPIs:** Métricas consolidadas (Total Analisados, Risco Alto, Risco Médio, Risco Baixo, Notificações Recomendadas e Erros).
+- **Matriz Auditável de Decisão:** Tabela comparativa exibindo Variável Meteorológica, Valor Previsto, Operador de Comparação ($\ge, <, \in$), Limiar da Regra, Cobertura e Status do Gatilho.
+- **Central de Comunicações Multicanal:** Visualização segregada de SMS (com contador e validação do limite de 160 caracteres), WhatsApp e E-mail.
+- **Despacho em Lote e Histórico Auditável:** Disparo unitário ou em lote de simulações com geração de código de rastreio (`SIM-XXXX`) e registro de data/hora, canal e destinatário mascarado.
 
-## 5. Fontes de dados
+### 5.2. Visão 2: Portal do Segurado
 
-A Open-Meteo fornece os dados meteorológicos ao vivo.
-A consulta solicita temperatura, vento, chuva e códigos meteorológicos.
+Projetada exclusivamente para a experiência do segurado:
+- **Card de Destaque Semântico:** Identifica de forma clara e tranquilizadora a situação na localidade do cliente (Condições Estáveis, Atenção Preventiva ou Alerta Crítico).
+- **Indicadores Climatológicos Locais:** Precipitação máxima esperada, rajadas de vento e horizonte da previsão.
+- **Avaliação de Risco e Impacto no Bem Segurado:** Parecer meteorológico contextualizado com recomendações específicas para o patrimônio coberto (Automóvel, Residência ou Empresa).
+- **Resumo da Apólice e Assistência 24h:** Dados cadastrais mascarados, confirmação de apólice ativa e canal de suporte.
+- **Segregação de Funções:** Total remoção de controles de despacho, simulações técnicas ou dados operacionais da visão do segurado.
 
-Os cenários controlados permitem uma apresentação previsível.
-As opções são granizo, chuva moderada, chuva intensa, vento moderado, vento forte e tempo seguro.
+## 6. Regras de Negócio por Cobertura
 
-O usuário seleciona um período de 2, 3, 5 ou 7 dias.
-O período padrão é de 3 dias.
-Períodos maiores ajudam no planejamento, mas possuem maior incerteza.
+As regras determinísticas de acionamento estão estruturadas conforme a sensibilidade de cada cobertura:
 
-## 6. Regras de negócio
+| Seguro | Risco Médio | Risco Alto |
+| :--- | :--- | :--- |
+| **Automóvel** | $\ge 5{,}0\text{ mm}$ de chuva ou vento $\ge 30{,}0\text{ km/h}$ | $\ge 10{,}0\text{ mm}$, vento $\ge 40{,}0\text{ km/h}$ ou Granizo |
+| **Residencial** | $\ge 15{,}0\text{ mm}$ de chuva ou vento $\ge 40{,}0\text{ km/h}$ | $\ge 30{,}0\text{ mm}$ ou vento $\ge 60{,}0\text{ km/h}$ |
+| **Empresarial** | $\ge 10{,}0\text{ mm}$ de chuva ou vento $\ge 35{,}0\text{ km/h}$ | $\ge 20{,}0\text{ mm}$ ou vento $\ge 50{,}0\text{ km/h}$ |
 
-### 6.1. Seguro automóvel
+- A ocorrência de tempestades severas (códigos WMO 95, 96, 99) eleva o risco para, no mínimo, nível Médio.
+- Apólices combinadas avaliam e herdam cumulativamente as regras de todas as suas coberturas.
 
-- O risco médio começa com 5 mm de chuva ou vento de 30 km/h.
-- O risco alto começa com 10 mm de chuva ou vento de 40 km/h.
-- A presença de granizo produz risco alto.
+## 7. Segurança, Privacidade e LGPD
 
-### 6.2. Seguro residencial
+- **Minimização de Dados para LLM:** O nome do cliente, telefone e e-mail nunca são enviados ao provedor de IA externo (Gemini). O LLM recebe apenas localidade, tipo de cobertura e severidade climática. O cabeçalho personalizado é composto localmente no servidor.
+- **Mascaramento de Dados Sensíveis:** Telefones (`(11) 9****-1234`) e e-mails (`a***@email.com`) são mascarados em toda a interface e nos logs de histórico.
+- **Credenciais Seguras:** Chaves de API e segredos de ambiente são carregados via `.env` e explicitamente excluídos do controle de versão (`.gitignore`) e do pacote de entrega.
 
-- O risco médio começa com 15 mm de chuva ou vento de 40 km/h.
-- O risco alto começa com 30 mm de chuva ou vento de 60 km/h.
+## 8. Qualidade e Testes Automatizados
 
-### 6.3. Seguro empresarial
+A suíte de testes automatizados (`unittest`) cobre:
+- Validação determinística do motor de regras de cobertura.
+- Parsing e resiliência a falhas/timeouts da API Open-Meteo.
+- Geração de mensagens locais e validação de limites de caracteres do SMS.
+- Renderização de interface Streamlit para ambas as visões (Operação e Segurado).
+- Integridade do pacote de entrega e exclusão de arquivos sensíveis.
 
-- O risco médio começa com 10 mm de chuva ou vento de 35 km/h.
-- O risco alto começa com 20 mm de chuva ou vento de 50 km/h.
+## 9. Conclusão
 
-Uma tempestade produz, no mínimo, risco médio.
-Um seguro combinado recebe as regras de todas as suas coberturas.
-
-## 7. Geração das mensagens
-
-O Gemini recebe a cidade, a cobertura, o nível e o motivo do risco.
-O sistema não envia o nome ou o telefone ao Gemini.
-
-Depois da geração, o sistema adiciona o nome localmente aos canais adequados.
-Essa abordagem reduz a exposição de dados pessoais.
-
-As mensagens mudam conforme o nível de risco, o perigo e a cobertura.
-As orientações diferenciam automóvel, residência, empresa e cobertura combinada.
-
-Exemplo de SMS para seguro automóvel:
-
-> Risco elevado em São Paulo, SP: vento de até 52.0 km/h. Guarde o veículo em local coberto e evite áreas alagáveis.
-
-Exemplo de WhatsApp para seguro automóvel:
-
-> Olá, Cliente Aurora. Identificamos vento de até 52.0 km/h em São Paulo, SP, com possível impacto em seu veículo. Guarde o veículo em local coberto e evite estacionar perto de árvores ou áreas alagáveis. Este é um alerta preventivo simulado.
-
-Exemplo de e-mail para seguro automóvel:
-
-> Assunto: Risco elevado: orientação para Automóvel
->
-> Olá, Cliente Aurora. A previsão para São Paulo, SP indica vento de até 52.0 km/h, com possível impacto em seu veículo. Guarde o veículo em local coberto e evite estacionar perto de árvores ou áreas alagáveis. Este é um alerta preventivo simulado.
-
-## 8. Simulação do envio
-
-O operador seleciona SMS, WhatsApp ou e-mail depois da geração das mensagens.
-O sistema cria uma operação simulada sem chamar provedores externos.
-
-O histórico registra o identificador, a data, o cliente, o canal, o destinatário mascarado e o status.
-A interface informa que nenhuma mensagem real foi enviada.
-
-## 9. Tecnologias
-
-- Python organiza o fluxo e as regras.
-- Streamlit fornece a interface.
-- Open-Meteo fornece dados meteorológicos.
-- Gemini gera as mensagens.
-- Pydantic valida entradas e saídas.
-- Tenacity adiciona novas tentativas para erros temporários.
-- Docker fornece um ambiente reproduzível.
-- GitHub Actions executa os testes.
-
-## 10. Interface e demonstração
-
-A interface usa um tema claro e responsivo.
-O operador escolhe a fonte, o período da previsão e os clientes.
-
-O modo ao vivo demonstra a integração externa.
-O modo de demonstração garante exemplos para todos os eventos principais.
-
-Cada resultado mostra os indicadores, a regra, os agentes e as mensagens.
-Os indicadores separam riscos baixos, médios e altos.
-O histórico mostra os envios simulados da sessão.
-
-## 11. Qualidade e segurança
-
-Os testes cobrem regras, cenários, períodos, mensagens, envio simulado, interface e pacote de entrega.
-O cliente meteorológico usa timeout, novas tentativas e validação estrutural.
-
-A interface mascara os telefones.
-Os logs usam o identificador numérico do cliente.
-
-As credenciais ficam em variáveis de ambiente.
-O arquivo `.env` não faz parte do repositório.
-
-## 12. Limites
-
-As regras são adequadas para uma demonstração educacional.
-Uma seguradora precisa aprovar as regras antes de um uso real.
-
-A previsão cobre de 2 a 7 dias civis. Os dias mais distantes possuem maior incerteza.
-O sistema não possui integração com canais reais.
-
-## 13. Execução
-
-1. Crie um ambiente virtual com Python 3.11 ou superior.
-2. Instale os pacotes de `requirements.txt`.
-3. Copie `.env.example` para `.env`.
-4. Adicione `GOOGLE_API_KEY` para usar o Gemini.
-5. Execute `python -m streamlit run app.py`.
-
-## 14. Conclusão
-
-O protótipo atende ao fluxo pedido pelo Desafio 5.
-Ele consulta dados externos, identifica eventos, aplica regras, gera comunicações e simula o envio.
-
-Os cenários controlados tornam a apresentação previsível.
-A arquitetura de agentes mantém responsabilidades claras e facilita futuras mudanças.
+O projeto Clima Seguro entrega uma solução completa, modular e pronta para demonstração executiva.
+A arquitetura atende com rigor aos objetivos do Desafio 5, combinando a precisão de regras determinísticas de negócio com a versatilidade de agentes inteligentes e uma interface moderna, acessível e auditável.

@@ -20,6 +20,15 @@ class AppTestCase(unittest.TestCase):
         self.assertEqual(scenario_picker.value, "Granizo")
         self.assertEqual(app.exception, [])
 
+    def test_insured_view_has_its_own_journey(self) -> None:
+        app = AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py")
+        app.run(timeout=10)
+        experience_picker = next(item for item in app.button_group if item.key == "experience_picker")
+        experience_picker.set_value("Visão do segurado").run(timeout=10)
+        self.assertTrue(any(item.key == "insured_customer" for item in app.selectbox))
+        self.assertTrue(any(item.key == "insured_analyze" for item in app.button))
+        self.assertEqual(app.exception, [])
+
 
 if __name__ == "__main__":
     unittest.main()
