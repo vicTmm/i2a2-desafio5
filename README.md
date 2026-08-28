@@ -1,7 +1,5 @@
 # Clima Seguro
 
-Repositório público: https://github.com/vicTmm/i2a2-desafio5
-
 O Clima Seguro identifica riscos climáticos para clientes de uma seguradora.
 O sistema usa quatro agentes especializados e regras explícitas para calcular o risco.
 
