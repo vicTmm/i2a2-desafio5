@@ -148,16 +148,46 @@ def theme_css() -> str:
         background: #F4F4F5 !important;
         color: #09090B !important;
     }
+    [data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"],
     [data-baseweb="select"] > div {
-        background: #FFFFFF;
-        border: 1px solid #E4E4E7;
-        border-radius: 6px;
-        color: #09090B;
-        font-size: 0.88rem;
+        background: #FFFFFF !important;
+        border: 1px solid #D4D4D8 !important;
+        border-radius: 6px !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+        color: #09090B !important;
+        font-size: 0.88rem !important;
+        overflow: hidden !important;
+        transition: border-color 0.12s ease, box-shadow 0.12s ease !important;
     }
+    [data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]:hover,
+    [data-baseweb="select"] > div:hover {
+        border-color: #A1A1AA !important;
+    }
+    [data-testid="stSelectbox"] .react-aria-ComboBox > [role="group"]:focus-within,
     [data-baseweb="select"] > div:focus-within {
-        border-color: #18181B;
-        box-shadow: 0 0 0 1px #18181B;
+        border-color: #155EEF !important;
+        box-shadow: 0 0 0 1px #155EEF !important;
+    }
+    [role="listbox"],
+    [data-testid="stSelectboxVirtualDropdown"] {
+        background: #FFFFFF !important;
+        border: 1px solid #D4D4D8 !important;
+        border-radius: 6px !important;
+        box-shadow: 0 8px 24px rgba(24, 24, 27, 0.12) !important;
+        color: #09090B !important;
+        overflow: hidden !important;
+    }
+    [role="listbox"] [role="option"],
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"] {
+        background: #FFFFFF !important;
+        color: #09090B !important;
+    }
+    [role="listbox"] [role="option"]:hover,
+    [role="listbox"] [role="option"][aria-selected="true"],
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover,
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"] {
+        background: #F4F4F5 !important;
+        color: #09090B !important;
     }
     
     /* Buttons - Shadcn Primary & Secondary */

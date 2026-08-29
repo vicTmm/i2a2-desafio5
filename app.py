@@ -486,7 +486,7 @@ if view_selection != "Visão do segurado":
         scenario = None
         if source == DataSource.DEMO:
             scenario = st.selectbox(
-                "Cenário climático controlado",
+                "Cenário de simulação",
                 list(SCENARIOS),
                 key="scenario_picker",
             )

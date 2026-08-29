@@ -17,6 +17,7 @@ class AppTestCase(unittest.TestCase):
         source_picker = next(item for item in app.button_group if item.key == "source_picker")
         source_picker.set_value("Simulação").run(timeout=10)
         scenario_picker = next(item for item in app.selectbox if item.key == "scenario_picker")
+        self.assertEqual(scenario_picker.label, "Cenário de simulação")
         self.assertEqual(scenario_picker.value, "Granizo")
         self.assertEqual(app.exception, [])
 
